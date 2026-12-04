@@ -16,6 +16,7 @@ from pydantic import ValidationError
 import database
 from nlp.sentiment_engine import DemoClassifier, get_classifier, infer_mentions, inference_version
 from pipeline.contracts import Mention, now_utc, stable_id, utc
+from pipeline.permissions import enforce_live_permissions
 from reports.render_template import render_summary
 from reports.report_generator import build_summary
 
@@ -110,6 +111,9 @@ def run(
                     code_version(),
                 ),
             )
+        permission_evidence = (
+            enforce_live_permissions(settings, input_path) if settings.mode == "live" else []
+        )
         # Model initialization happens before holding a write transaction.
         backend = classifier or (
             DemoClassifier()
@@ -118,6 +122,10 @@ def run(
                 settings.model_id, settings.model_revision, settings.device, settings.max_tokens
             )
         )
+        if extractor is None and settings.aspects_enabled:
+            from nlp.aspects import get_extractor
+
+            extractor = get_extractor(settings.device, settings.max_tokens)
         version = inference_version(backend, settings.threshold, extractor)
         if settings.mode == "live" and isinstance(backend, DemoClassifier):
             raise ValueError("synthetic model prohibited in live mode")
@@ -251,6 +259,44 @@ def run(
             stage_start = time.perf_counter()
             summary = build_summary(db, settings, run_id, version, as_of, source_status)
             summary.model_checkpoint = backend.version
+            summary.aspect_status = {
+                "enabled": extractor is not None,
+                "extractor_version": getattr(extractor, "version", None),
+                "independent_quality": "unvalidated_without_human_gold",
+            }
+            if extractor is not None:
+                summary.aspect_status.update(
+                    dict(
+                        db.execute(
+                            "SELECT COUNT(*) mentions_processed,SUM(status='empty') mentions_without_spans,SUM(json_extract(payload,'$.truncated')) truncated_mentions FROM aspect_inference a JOIN mentions_v2 m ON m.id=a.mention_id WHERE a.model_version=? AND m.brand=? AND m.synthetic=? AND m.timestamp>=? AND m.timestamp<?",
+                            (
+                                version,
+                                settings.brand.casefold(),
+                                int(settings.mode == "demo"),
+                                summary.period_start,
+                                summary.as_of,
+                            ),
+                        ).fetchone()
+                    )
+                )
+                summary.aspect_status["span_counts"] = {
+                    r["label"]: r["count"]
+                    for r in db.execute(
+                        "SELECT a.label,COUNT(*) count FROM aspect_spans a JOIN mentions_v2 m ON m.id=a.mention_id WHERE a.model_version=? AND m.brand=? AND m.synthetic=? AND m.timestamp>=? AND m.timestamp<? GROUP BY a.label",
+                        (
+                            version,
+                            settings.brand.casefold(),
+                            int(settings.mode == "demo"),
+                            summary.period_start,
+                            summary.as_of,
+                        ),
+                    )
+                }
+                summary.limitations = [
+                    s for s in summary.limitations if not s.startswith("Missing days remain gaps.")
+                ] + [
+                    "Missing days remain gaps. Aspect extraction is an experimental pretrained model; no independent domain ABSA accuracy has been established."
+                ]
             if not summary.current.eligible:
                 raise RuntimeError("no_eligible_current_data")
             if fail_stage == "report":
@@ -277,6 +323,7 @@ def run(
                 "stage_seconds": stage_durations,
                 "duration_seconds": time.perf_counter() - start,
                 "report_mode": "deterministic",
+                "source_permissions": permission_evidence,
                 "device": settings.device,
                 "model_checkpoint": backend.version,
                 "db_bytes": settings.db_path.stat().st_size,

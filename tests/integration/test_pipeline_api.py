@@ -276,6 +276,7 @@ def test_model_initialization_failure_is_durable(tmp_path, monkeypatch):
         raise RuntimeError("test download unavailable")
 
     monkeypatch.setattr("pipeline.runner.get_classifier", unavailable)
+    monkeypatch.setattr("pipeline.runner.enforce_live_permissions", lambda *_: [])
     with pytest.raises(RuntimeError):
         run(cfg)
     with database.connect(cfg.db_path, readonly=True) as db:
@@ -305,3 +306,72 @@ def test_aggregate_only_publication(tmp_path):
     with pytest.raises(ValueError):
         snapshot(src, tmp_path / "invalid.db")
     assert not (tmp_path / "invalid.db").exists()
+
+
+def test_repeated_aspect_terms_preserve_polarity_and_offsets(tmp_path):
+    from pipeline.contracts import stable_id
+
+    cfg = settings(tmp_path)
+
+    class Spans:
+        version = "span-fixture-v1"
+
+        def __call__(self, texts):
+            results = []
+            for text in texts:
+                # Identical term text at distinct offsets must retain opposing polarities.
+                first, second = next(
+                    (i, j)
+                    for i, c in enumerate(text)
+                    for j, d in enumerate(text)
+                    if i < j and c == d and c.isalpha()
+                )
+                other = next(
+                    i for i, c in enumerate(text) if i not in {first, second} and c.isalpha()
+                )
+                spans = [
+                    dict(
+                        start=first,
+                        end=first + 1,
+                        term=text[first : first + 1],
+                        label="NEGATIVE",
+                        category="price",
+                        confidence=0.9,
+                    ),
+                    dict(
+                        start=second,
+                        end=second + 1,
+                        term=text[second : second + 1],
+                        label="POSITIVE",
+                        category="price",
+                        confidence=0.8,
+                    ),
+                    dict(
+                        start=other,
+                        end=other + 1,
+                        term=text[other : other + 1],
+                        label="UNKNOWN",
+                        category="price",
+                        confidence=0.6,
+                        reason="model_unknown_polarity",
+                    ),
+                ]
+                results.append(
+                    dict(format="spans-v1", spans=spans, truncated=False, output_id=stable_id(text))
+                )
+            return results
+
+    first = run(cfg, extractor=Spans())
+    second = run(cfg, extractor=Spans())
+    assert first.aspects["price"] == {"count": 12, "score": 0}
+    assert second.aspect_status["mentions_processed"] == 12
+    with database.connect(cfg.db_path, readonly=True) as db:
+        assert db.execute("select count(*) from aspect_spans").fetchone()[0] == 36
+        assert second.aspect_status["span_counts"]["UNKNOWN"] == 12
+        assert (
+            db.execute(
+                "SELECT COUNT(*) FROM (SELECT mention_id,term FROM aspect_spans GROUP BY mention_id,term HAVING COUNT(*)=2)"
+            ).fetchone()[0]
+            == 12
+        )
+        assert db.execute("pragma foreign_key_check").fetchall() == []

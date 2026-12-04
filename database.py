@@ -36,6 +36,17 @@ CREATE TABLE IF NOT EXISTS aspects_v2(
  term TEXT NOT NULL, category TEXT NOT NULL, label TEXT NOT NULL CHECK(label IN ('NEGATIVE','NEUTRAL','POSITIVE')),
  confidence REAL NOT NULL CHECK(confidence BETWEEN 0 AND 1),
  PRIMARY KEY(mention_id,model_version,term,category));
+CREATE TABLE IF NOT EXISTS aspect_inference(
+ mention_id TEXT NOT NULL REFERENCES mentions_v2(id), model_version TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('scored','empty')), payload TEXT NOT NULL,
+ run_id TEXT NOT NULL REFERENCES runs(id), PRIMARY KEY(mention_id,model_version));
+CREATE TABLE IF NOT EXISTS aspect_spans(
+ mention_id TEXT NOT NULL, model_version TEXT NOT NULL, start INTEGER NOT NULL CHECK(start>=0),
+ end INTEGER NOT NULL CHECK(end>start), term TEXT NOT NULL, category TEXT NOT NULL,
+ label TEXT NOT NULL CHECK(label IN ('NEGATIVE','NEUTRAL','POSITIVE','UNKNOWN','ABSTAIN')),
+ confidence REAL NOT NULL CHECK(confidence BETWEEN 0 AND 1), payload TEXT NOT NULL,
+ PRIMARY KEY(mention_id,model_version,start,end),
+ FOREIGN KEY(mention_id,model_version) REFERENCES aspect_inference(mention_id,model_version) ON DELETE CASCADE);
 CREATE TABLE IF NOT EXISTS ingestion_events(
  run_id TEXT NOT NULL REFERENCES runs(id), ordinal INTEGER NOT NULL, source TEXT NOT NULL,
  status TEXT NOT NULL CHECK(status IN ('accepted','duplicate','rejected')), reason TEXT, reference TEXT,
@@ -107,6 +118,7 @@ def store_mention(db, mention: Mention):
     if old and old[0] != mention.fingerprint:
         db.execute("DELETE FROM predictions_v2 WHERE mention_id=?", (mention.id,))
         db.execute("DELETE FROM aspects_v2 WHERE mention_id=?", (mention.id,))
+        db.execute("DELETE FROM aspect_inference WHERE mention_id=?", (mention.id,))
     return "duplicate" if old and old[0] == mention.fingerprint else "accepted"
 
 
@@ -127,8 +139,39 @@ def store_predictions(db, predictions, fingerprints, run_id, aspects=()):
             "DELETE FROM aspects_v2 WHERE mention_id=? AND model_version=?",
             (p.mention_id, p.model_version),
         )
+        db.execute(
+            "DELETE FROM aspect_inference WHERE mention_id=? AND model_version=?",
+            (p.mention_id, p.model_version),
+        )
     for a in aspects:
-        db.execute("INSERT INTO aspects_v2 VALUES(?,?,?,?,?,?)", a)
+        if isinstance(a, dict):
+            db.execute(
+                "INSERT INTO aspect_inference VALUES(?,?,?,?,?)",
+                (
+                    a["mention_id"],
+                    a["model_version"],
+                    "scored" if a["spans"] else "empty",
+                    json.dumps(a, allow_nan=False),
+                    run_id,
+                ),
+            )
+            for span in a["spans"]:
+                db.execute(
+                    "INSERT INTO aspect_spans VALUES(?,?,?,?,?,?,?,?,?)",
+                    (
+                        a["mention_id"],
+                        a["model_version"],
+                        span["start"],
+                        span["end"],
+                        span["term"],
+                        span["category"],
+                        span["label"],
+                        span["confidence"],
+                        json.dumps(span, allow_nan=False),
+                    ),
+                )
+        else:
+            db.execute("INSERT INTO aspects_v2 VALUES(?,?,?,?,?,?)", a)
 
 
 def migrate(path):

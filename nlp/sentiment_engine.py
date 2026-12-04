@@ -119,6 +119,22 @@ def get_classifier(model_id, revision, device="cpu", max_tokens=256):
 
 
 def validate_aspects(row, result, version):
+    if result.get("format") == "spans-v1":
+        from nlp.aspects import AspectSpan
+
+        if result.get("output_id") != stable_id(row["normalized_text"]):
+            raise ValueError("aspect output order mismatch")
+        spans = []
+        seen = set()
+        for raw in result["spans"]:
+            span = AspectSpan.model_validate(raw)
+            if row["normalized_text"][span.start : span.end] != span.term:
+                raise ValueError("aspect span text mismatch")
+            if (span.start, span.end) in seen:
+                raise ValueError("duplicate aspect offsets")
+            seen.add((span.start, span.end))
+            spans.append(span.model_dump())
+        return [dict(result, mention_id=row["id"], model_version=version, spans=spans)]
     terms, labels, confs = (result.get(k, []) for k in ("aspect", "sentiment", "confidence"))
     if not len(terms) == len(labels) == len(confs):
         raise ValueError("aspect_batch_cardinality")

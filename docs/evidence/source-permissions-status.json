@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "policy_sha256": "417f4dc52f94cc79dd6ef67a23ae12893d650a09aa5a92ea9d562abfe7986bab",
+  "source_status": {
+    "news": "pending",
+    "reddit": "pending",
+    "google_play": "pending",
+    "app_store": "pending",
+    "approved_export": "pending"
+  },
+  "approved_sources": 0,
+  "note": "A valid file records owner evidence; it does not establish or grant legal rights."
+}

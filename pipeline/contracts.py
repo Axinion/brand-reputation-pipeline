@@ -213,6 +213,7 @@ class ReportSummary(BaseModel):
     evidence_ids: list[str] = Field(default_factory=list)
     daily: list[dict] = Field(default_factory=list)
     aspects: dict = Field(default_factory=dict)
+    aspect_status: dict = Field(default_factory=dict)
     alerts: list[dict] = Field(default_factory=list)
     monitoring: dict = Field(default_factory=dict)
     narrative_mode: str = "deterministic"

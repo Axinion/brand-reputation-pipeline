@@ -28,7 +28,9 @@ class Settings(BaseModel):
     model_revision: str = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7"  # pragma: allowlist secret -- public model commit
     enabled_sources: tuple[str, ...] = ()
     data_rights_confirmed: bool = False
+    permissions_path: Path = ROOT / "pipeline/source_permissions.json"
     alerts_enabled: bool = False
+    aspects_enabled: bool = False
     freshness_hours: int = Field(default=192, ge=1, le=8760)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
@@ -38,7 +40,7 @@ class Settings(BaseModel):
         ZoneInfo(value)
         return value
 
-    @field_validator("db_path", "output_dir", mode="before")
+    @field_validator("db_path", "output_dir", "permissions_path", mode="before")
     @classmethod
     def absolute_path(cls, value: str | Path) -> Path:
         p = Path(value).expanduser()
@@ -48,6 +50,8 @@ class Settings(BaseModel):
     def compatible(self):
         if not self.keywords or any(not x.strip() for x in self.keywords):
             raise ValueError("keywords must be nonempty")
+        if self.mode == "demo" and self.aspects_enabled:
+            raise ValueError("keyless demo cannot download real aspect weights; use model smoke")
         if self.mode == "demo" and (self.enabled_sources or self.alerts_enabled):
             raise ValueError("demo prohibits external sources and alerts")
         if self.enabled_sources and not self.data_rights_confirmed:
