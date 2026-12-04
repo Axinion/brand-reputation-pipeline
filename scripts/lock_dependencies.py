@@ -20,6 +20,5 @@ def main():
         subprocess.run(args, check=True)
 
 
-
 if __name__ == "__main__":
     main()
