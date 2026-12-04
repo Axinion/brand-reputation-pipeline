@@ -72,6 +72,8 @@ def test_blind_packet_agreement_and_freeze(tmp_path):
     data = json.loads((tmp_path / "gold.json").read_text())
     validate_splits(data["records"])
     assert stats["synthetic"] is True and stats["aspect_gold_complete"]
+    assert data["provenance"]["source_permissions"]["human_gold"] is False
+    assert len(data["provenance"]["source_dataset_sha256"]) == 64
     assert sorted(stats["split_counts"].values()) == [2, 2, 6]
 
 
@@ -92,6 +94,24 @@ def test_disagreement_needs_human_adjudication(tmp_path):
     rows[0]["notes"] = "Synthetic software fixture resolution rationale"
     rows[0]["decision"] = "INCLUDE"
     path = tmp_path / "review/adjudication.csv"
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    rows[0]["annotator"] = "TEST A"
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    with pytest.raises(ValueError, match="adjudicator identity"):
+        freeze(
+            packet,
+            packet / "annotator-a.csv",
+            packet / "annotator-b.csv",
+            tmp_path / "bad-gold.json",
+            path,
+        )
+    rows[0]["annotator"] = "TEST ADJUDICATOR"
     with path.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0].keys())
         writer.writeheader()

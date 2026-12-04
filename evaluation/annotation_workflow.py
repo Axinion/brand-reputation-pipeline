@@ -349,6 +349,9 @@ def freeze(packet, a_path, b_path, output, adjudication_path=None, seed=None):
             {k: v for k, v in records.items() if k in conflicts},
             adjudication=True,
         )
+        annotator_ids = {r["annotator"] for r in a.values()} | {r["annotator"] for r in b.values()}
+        if annotator_ids & {r["annotator"] for r in decisions.values()}:
+            raise ValueError("adjudicator identity must differ from both annotators")
         if any(
             (r["ambiguous"] and not r["excluded"]) or not r["notes"].strip()
             for r in decisions.values()
@@ -387,6 +390,8 @@ def freeze(packet, a_path, b_path, output, adjudication_path=None, seed=None):
         else "owner-supplied independent human annotations; identity/rights require owner verification",
         "provenance": {
             "packet_sha256": manifest["frozen_sha256"],
+            "source_dataset_sha256": manifest["source_dataset_sha256"],
+            "source_permissions": manifest["rights"],
             "agreement": agreement(a, b),
             "adjudicated": len(decisions),
             "input_examples": len(records),
