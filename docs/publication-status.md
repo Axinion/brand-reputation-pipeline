@@ -15,6 +15,10 @@ The branch was pushed successfully. This publishes the review branch only; it do
 
 ## Remaining gates
 
-Data rights, representative independent human labels, trusted real ABSA, optional Linux CPU real-model smoke, code-license selection and release approval remain open. Public deployment and the replacement weekly scheduled workflow have not been executed. Scheduled behavior changes take effect on the default branch only after an approved merge; pushing this review branch does not activate them there.
+Data rights, representative independent human/aspect labels, domain model validity, owner-deferred code-license selection and release approval remain open. Trusted safetensors runtime integration, Linux real CPU model smoke and read-only release container verification now passed; see [next-stage evidence](readiness/stage-report.md). Public deployment and the replacement weekly scheduled workflow have not been executed. Scheduled behavior changes take effect on the default branch only after an approved merge; pushing this review branch does not activate them there.
 
 The project remains **not release-ready** despite passing engineering CI. No public deployment, merge or external alert delivery occurred.
+
+## Next-stage final verification
+
+Final implementation `f0bdabdf63166a4db43d5d3300a0144dbdba7fe5` passed [CI 47369365445](https://github.com/Axinion/brand-reputation-pipeline/actions/runs/47369365445) (58 tests, lint/types, dependency/secret checks, non-root/read-only containers) and [Linux CPU real-model smoke 47369365507](https://github.com/Axinion/brand-reputation-pipeline/actions/runs/47369365507). [Readiness report](readiness/stage-report.md) and `docs/evidence/readiness-verification.json` contain exact scope and artifacts. Source access and human evaluation remain pending; license stays undecided.

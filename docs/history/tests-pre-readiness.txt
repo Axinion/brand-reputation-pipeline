@@ -1,0 +1,53 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, platformdirs-4.14.9, anyio-4.16.0
+collected 40 items
+
+tests/integration/test_evaluation_cli.py ..                              [  5%]
+tests/integration/test_pipeline_api.py .............                     [ 37%]
+tests/unit/test_alerts.py ..                                             [ 42%]
+tests/unit/test_analytics_reports.py ...                                 [ 50%]
+tests/unit/test_contracts.py ...........                                 [ 77%]
+tests/unit/test_datasets.py .                                            [ 80%]
+tests/unit/test_evaluation.py ....                                       [ 90%]
+tests/unit/test_inference.py ...                                         [ 97%]
+tests/unit/test_sources.py .                                             [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.11.11-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+analytics/__init__.py             0      0   100%
+analytics/aggregator.py          10      0   100%
+analytics/alert_engine.py        36      4    89%   64, 74-75, 86
+analytics/health_score.py        17      1    94%   15
+analytics/monitoring.py           8      1    88%   8
+analytics/trend_detector.py      19      1    95%   44
+api/__init__.py                   0      0   100%
+api/main.py                     121      5    96%   67, 72, 85, 175-176
+config.py                        70      5    93%   38-39, 50, 54, 56
+database.py                      81      0   100%
+nlp/evaluator.py                183     19    90%   21-22, 34, 41, 89, 157, 161, 168, 176, 178, 231, 234, 287, 290-296, 315, 426-427
+nlp/sentiment_engine.py         107     31    71%   27, 32, 56-89, 92-106, 118, 134, 143, 170, 202-205, 211
+pipeline/__init__.py              0      0   100%
+pipeline/cli.py                  60     16    73%   59-80, 84
+pipeline/contracts.py           145      6    96%   72, 117, 153, 165, 188, 192
+pipeline/prefect_flow.py         17     17     0%   3-29
+pipeline/publication.py          30      6    80%   18, 26, 31, 35, 65-67
+pipeline/runner.py              167     32    81%   37, 66-67, 123, 134-152, 158, 166, 170, 172, 174-188, 255, 315-316
+reports/render_template.py        9      2    78%   19-21
+reports/report_generator.py      56      4    93%   139, 148-150
+scrapers/__init__.py              0      0   100%
+scrapers/news_scraper.py         70     17    76%   22, 29, 55, 59, 80, 83, 101-102, 104-106, 110-115
+scrapers/normalizer.py           33      1    97%   51
+scrapers/reddit_scraper.py        6      2    67%   9, 13
+scrapers/review_scraper.py        6      6     0%   4-15
+-----------------------------------------------------------
+TOTAL                          1251    176    86%
+Coverage XML written to file coverage.xml
+Coverage JSON written to file runtime/coverage.json
+============================== 40 passed in 4.28s ==============================

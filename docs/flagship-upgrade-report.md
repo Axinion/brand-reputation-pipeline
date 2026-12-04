@@ -1,5 +1,7 @@
 # Flagship upgrade completion and release-gate report
 
+> December 4 follow-up: [next-stage implementation and evidence](readiness/stage-report.md) supersede earlier open ABSA/runtime/deployment-preparation statements. Owner keeps the license undecided; no source access is approved. Historical audit and requirement mappings below are retained.
+
 Publication follow-up: see [publication status](publication-status.md) for the subsequently authorized branch push and hosted checks. The report below preserves its original pre-push evidence.
 
 Review date: December 4, 2026 (America/Chicago). **Verdict: NOT RELEASE-READY.** The local implementation is substantially upgraded and runnable; remaining P0/P1 gates below are real, not marked completed by documentation or fixture success.

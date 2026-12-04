@@ -2,7 +2,7 @@
 
 ## Environments and supported execution
 
-Python 3.11.11 on macOS arm64 was executed. CPU model inference, independently installed API environment, package wheel CLI from `/private/tmp`, full pytest suite, dependency checks and optional Prefect flow have actual evidence. Linux CI and Docker runtime are configured but not locally executed; Docker CLI is unavailable on this host. MPS/CUDA are explicit options with capability checks, not verified hardware support. Do not infer cross-platform success from a successful resolver.
+Python 3.11.11 on macOS arm64 was executed. CPU model inference, independently installed API environment, package wheel CLI from `/private/tmp`, full pytest suite, dependency checks and optional Prefect flow have actual evidence. Hosted Linux CI and Docker runtime passed for the prior upgrade; the latest checks are linked in the readiness follow-up. Docker CLI is unavailable locally. MPS/CUDA are explicit options with capability checks, not verified hardware support. Do not infer cross-platform success from a successful resolver.
 
 One source of direct dependency truth is `pyproject.toml`. Generated locks:
 
@@ -10,9 +10,9 @@ One source of direct dependency truth is `pyproject.toml`. Generated locks:
 - `requirements-dev.lock`: API + tooling.
 - `requirements-test.lock`: tooling + lightweight evaluation; CI default.
 - `requirements-worker.lock`: tested macOS CPU NLP + evaluation + Prefect + tooling.
-- `requirements-worker-linux.lock`: resolved Linux x86_64 CPU variant, explicitly sourced from PyTorch’s official CPU index; runtime not executed here.
+- `requirements-worker-linux.lock`: Linux x86_64 CPU variant with an official direct wheel URL and SHA-256; actual hosted runtime passed.
 
-Compatibility requirement files include the relevant lock. Regenerate with `uv pip compile pyproject.toml --python-version 3.11` and the relevant `--extra` flags. Locks pin exact transitive versions; platform-specific Linux Torch/CUDA wheels can differ from the tested macOS install. No conflicting app-store/PyABSA/no-deps workaround remains. Removed packages were legacy collector/model stack dependencies or unused environment tooling, not active API requirements. PyABSA reproducibility remains an external artifact requirement; it is not quietly replaced by claimed ABSA quality.
+Compatibility requirement files include the relevant lock. Regenerate with `uv pip compile pyproject.toml --python-version 3.11` and the relevant `--extra` flags. Locks pin exact transitive versions; platform-specific Linux Torch/CUDA wheels can differ from the tested macOS install. No conflicting app-store/PyABSA/no-deps workaround remains. Removed packages were legacy collector/model stack dependencies or unused environment tooling, not active API requirements. The opt-in safe joint extractor is now pinned and CPU-executed; domain ABSA quality remains unvalidated.
 
 ```bash
 python3.11 -m venv .venv
@@ -31,11 +31,11 @@ curl -fsS http://127.0.0.1:8000/health/ready
 curl -fsS http://127.0.0.1:8000/v1/summary
 ```
 
-For real inference: install worker lock, ensure data rights, provide a separate live DB and approved source export. Environment overrides defaults; no implicit `.env` search or credential loading occurs.
+For real inference: install worker lock, complete the [permissions checklist](readiness/source-permissions-checklist.md), provide a valid private manifest, separate live DB and approved source export. All default permissions remain pending. Environment overrides defaults; no implicit `.env` search or credential loading occurs.
 
 ```bash
 MODE=live DB_PATH=runtime/live/mentions.db OUTPUT_DIR=runtime/live/reports \
-DATA_RIGHTS_CONFIRMED=true \
+DATA_RIGHTS_CONFIRMED=true PERMISSIONS_PATH=/absolute/private/permissions.json \
 brand-pipeline run --input /absolute/path/to/approved-mentions.json --as-of 2026-12-04T00:00:00Z
 ```
 
@@ -56,9 +56,9 @@ Migration creates a non-overwriting backup, maps legacy IDs and preserves origin
 
 ## Deployment and refresh
 
-`Dockerfile` runs as UID/GID 10001 and excludes historical DBs, raw labels, reports and secrets. It builds a synthetic snapshot and serves the API. `docker build -t brand-reputation:0.2.0rc1 .` and `docker run --rm -p 127.0.0.1:8000:8000 brand-reputation:0.2.0rc1` are prepared commands, **not executed container evidence**. Base image is a mutable Python 3.11 tag; record an owner-approved digest for a release build.
+`Dockerfile` runs as UID/GID 10001 and excludes historical DBs, raw labels, reports and secrets. It builds a synthetic snapshot and serves the API. `docker build -t brand-reputation:0.2.0rc1 .` and `docker run --rm -p 127.0.0.1:8000:8000 brand-reputation:0.2.0rc1` were exercised by hosted Docker CI (local Docker is unavailable). The development Dockerfile uses a mutable Python 3.11 tag; the reviewed release-bundle path below pins a verified digest.
 
-Render configuration installs only the API lock, builds a synthetic snapshot, binds `0.0.0.0:$PORT`, disables automatic deployment and requires no secrets. Liveness is used for static-demo process health; `/health/ready` separately refuses stale/degraded content. This intentionally avoids restart loops when an immutable historical demo becomes old. No deployment was requested or performed. Current [deployment](https://render.com/docs/deploys.md) and [health-check](https://render.com/docs/health-checks.md) references were read; runtime hosting behavior remains unverified here.
+Render configuration installs only the API lock, builds a synthetic snapshot, binds `0.0.0.0:$PORT`, disables automatic deployment and requires no secrets. Liveness is used for static-demo process health; `/health/ready` separately refuses stale/degraded content. This intentionally avoids restart loops when an immutable historical demo becomes old. Deployment preparation was requested; no public deployment was authorized or performed. Current [deployment](https://render.com/docs/deploys.md) and [health-check](https://render.com/docs/health-checks.md) references were read; runtime hosting behavior remains unverified here.
 
 The weekly workflow preserves Sunday 06:00 UTC cadence but now only builds aggregate synthetic artifacts with 14-day retention. It does not update a serving filesystem, commit a database, send alerts or deploy. Live ingestion remains suspended until rights and source configuration are approved. A future owner-controlled release must validate the manifest, build a sanitized immutable snapshot, deploy it explicitly and smoke-test it. Keep the previous image/snapshot for rollback. A Render rollback is not a database restoration; treat database path selection and backup restoration separately. No paid services are provisioned.
 
@@ -79,9 +79,9 @@ Structured stage/run logs contain IDs, counts, duration and error category; they
 
 ## Historical cancelled runs
 
-Connected GitHub job logs for November 1 and 15, 2026 show repeated Reddit HTTP 403 blocks, a one-hour NLP task timeout, one retry after 60 seconds, and cancellation roughly 90 minutes after job start. The raw-data commit step was skipped. Timing is consistent with the configured 90-minute workflow limit; the log does not independently identify the cancellation actor, OOM, or a manual action. Evidence: `docs/evidence/historical-workflow-investigation.json`. Source authorization, incremental inference and bounded retry design address observed problems; no claim is made that an unpushed replacement workflow has passed hosted execution.
+Connected GitHub job logs for November 1 and 15, 2026 show repeated Reddit HTTP 403 blocks, a one-hour NLP task timeout, one retry after 60 seconds, and cancellation roughly 90 minutes after job start. The raw-data commit step was skipped. Timing is consistent with the configured 90-minute workflow limit; the log does not independently identify the cancellation actor, OOM, or a manual action. Evidence: `docs/evidence/historical-workflow-investigation.json`. Source authorization, incremental inference and bounded retry design address observed problems; hosted branch CI passed; the replacement scheduled workflow still awaits an approved merge/default-branch execution.
 
-Locks can also be regenerated together with `python -m scripts.lock_dependencies` (requires `uv` and package-network access). The script records the official PyTorch CPU index for pip because the resolver's Torch-backend selection alone does not emit that source. Linux resolution was executed, but Linux wheel installation/runtime is explicitly unverified on this macOS host. The optional manually dispatched model-smoke workflow uses this CPU lock and synthetic inputs only.
+Locks can also be regenerated together with `python -m scripts.lock_dependencies` (requires `uv` and package-network access). Linux compilation consumes `requirements-linux-cpu.in`, which pins the official CPython 3.11 x86_64 CPU wheel URL and published hash. Verify a new wheel/platform before updating that input. The initial index-only installation failed in actual hosted CI; the corrected lock installed and ran all real models on Linux. The optional bounded model-smoke workflow uses original synthetic inputs only and requires no secrets.
 
 To prepare the actual sanitized serving artifact from a validated approved summary (no deployment):
 
@@ -92,3 +92,9 @@ DB_PATH=runtime/public/snapshot.db brand-pipeline serve
 ```
 
 This creates a new database containing run metadata and canonical aggregate JSON plus re-rendered HTML; raw mention/prediction tables are empty. It refuses overwrites, incomplete/corrupt denominators and unapproved live publication. The concrete refresh path is approved summary → aggregate-only snapshot → owner-approved image/build → manual deployment → liveness/readiness/data smoke → retain previous image/snapshot for rollback. No automatic source-data handoff, deployment or rights approval is implied.
+
+## Next-stage verification and releases
+
+The [readiness report](readiness/stage-report.md) supersedes earlier unverified Linux/model/ABSA statements above where new evidence is recorded. Use `requirements-worker-linux.lock` for Linux CPU; `python -m scripts.model_smoke --output runtime/fresh-smoke` downloads pinned real weights and exercises only authored synthetic data. Default CI/demo remain keyless and do not download models. Opt-in live extraction uses `ASPECTS_ENABLED=true`; safe loader and domain limitations are in the model card. Permission approval does not establish model validity.
+
+[Immutable release preparation](readiness/deployment-candidate.md) now pins an actual base digest, creates an aggregate-only snapshot, and verifies file hashes. The hosted container workflow builds this candidate and exercises read-only filesystem serving, UID and mutation rejection. Public deployment and license remain owner decisions. Existing root Docker/Render examples still represent synthetic demo builds; use the hash-verified bundle path for a reviewed release candidate.

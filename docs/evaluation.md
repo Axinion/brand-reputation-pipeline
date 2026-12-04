@@ -57,3 +57,7 @@ Prediction-blind annotation export: `python -m evaluation.annotation --input APP
 | Three-class RoBERTa | 60 | 81.67% | 0.6724 | 100% |
 
 No model was fine-tuned and no test-based threshold optimization followed this run. These results are not comparable to historical 189-example metrics because selection, class balance and protocol differ. Star/text disagreement and six neutral examples severely limit interpretation. Accuracy gain against majority on this particular weak-label subset is not evidence of business impact or broad brand/source generalization. Human-gold threshold/calibration/regression gates remain open. The historical heuristic has no genuine neutral probability calibration and its calibration fields are null. Raw binary and three-class confidence values are not treated as interchangeable certainty measures.
+
+## Independent annotation and dev-only calibration follow-up
+
+The [annotation guide](readiness/annotation-guide.md) documents executable prediction-blind packets, two annotators, raw agreement/kappa, adjudication/exclusions, immutable cluster splits and structured aspect/slice gold. Inputs need exact-file annotation permission. No real annotations were manufactured. `evaluation.calibration` scores only dev rows and fits temperature/coverage thresholds with explicit support requirements; it does not apply a deployment threshold. Human-label model selection, independent aspect evaluation and operational calibration remain blocked by approved representative data and human work.
