@@ -27,7 +27,7 @@ Synthetic evaluation: majority 33.33% accuracy / 0.1667 macro F1; TF-IDF/logisti
 
 ## Model choice and confidence
 
-Default real overall candidate is English Cardiff three-class RoBERTa because it has actual semantic neutral. This is a capability choice, not a demonstrated quality win. CPU benchmarking uses identical 24 short synthetic inputs, 256-token maximum, one warmup, three repeats, two Torch threads, batch sizes 1/8/16. Raw timings, model parameter bytes and cumulative process RSS are published. RSS is not an isolated per-model memory comparison.
+Default real overall candidate is English Cardiff three-class RoBERTa because it has actual semantic neutral. This is a capability choice, not a demonstrated quality win. CPU benchmarking uses identical 24 short synthetic inputs, 256-token maximum, one warmup, three repeats, two Torch threads, batch sizes 1/8/16. Raw timings, model parameter bytes and isolated process peak RSS are published. Each candidate runs in a separate process; RSS includes interpreter and library memory as well as weights.
 
 No calibrated abstention threshold is selected from four development examples. Default threshold 0 disables confidence selection. Binary 0.75 is explicitly a historical comparison setting. The separately reported old binary heuristic converts low confidence to neutral solely to reproduce its behavior; it is not used by live inference. Its heuristic-neutral outputs have no valid three-class probability calibration, so calibration is unavailable for that comparator. Any future operational threshold must be selected on an adequate separate development set and frozen before test access.
 

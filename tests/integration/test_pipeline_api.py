@@ -36,6 +36,7 @@ def test_end_to_end_repeat_and_api(tmp_path):
         assert client.get("/health/live").status_code == 200
         assert client.get("/health/ready").status_code == 200
         assert client.get("/v1/summary").json() == second.model_dump(mode="json")
+        assert client.get("/v1/metrics").json()["eligible"] == 12
         assert client.post("/run").status_code == 404
         assert client.get("/v1/summary?brand=../etc").status_code == 422
         assert client.get("/v1/summary?brand=Other").status_code == 404

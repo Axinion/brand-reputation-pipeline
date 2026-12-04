@@ -41,6 +41,17 @@ class Alerts(BaseModel):
     reason: str = "Exploratory prior-only trend rules; no labeled event evaluation"
 
 
+class Metrics(BaseModel):
+    snapshot_run_id: str
+    coverage: float | None
+    eligible: int
+    failed: int
+    abstained: int
+    state: str
+    source_status: dict[str, dict]
+    monitoring: dict
+
+
 def create_app(settings=None):
     settings = settings or Settings.from_env()
     app = FastAPI(title="Brand Reputation Read-only API", version="0.2.0rc1")
@@ -140,7 +151,7 @@ def create_app(settings=None):
             mode=s.mode,
         )
 
-    @app.get("/v1/metrics")
+    @app.get("/v1/metrics", response_model=Metrics)
     def metrics():
         s, _ = snapshot()
         return {

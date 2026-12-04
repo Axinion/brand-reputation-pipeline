@@ -1,0 +1,8 @@
+{
+  "python": "3.11.11",
+  "heavy_imports": [],
+  "independent_environment": ".venv-api",
+  "installed_from": "requirements.lock + built project wheel",
+  "pip_consistency": "passed via uv pip check",
+  "outside_checkout_cli": "executed successfully with explicit /tmp DB and report paths"
+}
