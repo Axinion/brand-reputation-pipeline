@@ -1,0 +1,39 @@
+{
+  "repository": "Axinion/brand-reputation-pipeline",
+  "branch": "codex/flagship-upgrade",
+  "tested_commit": "78effe0f3ecb6e0fba1363e966d56121c3aa218e",
+  "run_id": 47359108300,
+  "url": "https://github.com/Axinion/brand-reputation-pipeline/actions/runs/47359108300",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 145131494334,
+      "name": "container",
+      "conclusion": "success",
+      "checks": [
+        "image build",
+        "non-root UID 10001",
+        "loopback API summary/liveness",
+        "POST /run returns 404"
+      ]
+    },
+    {
+      "id": 145131494834,
+      "name": "test",
+      "conclusion": "success",
+      "tests_passed": 40,
+      "covered_statements": 1075,
+      "total_statements": 1251,
+      "secret_findings": 0,
+      "api_dependency_advisories": 0
+    }
+  ],
+  "limitations": [
+    "No public deployment",
+    "No merge",
+    "No live-source collection",
+    "No real-model Linux smoke in this standard CI run",
+    "No new weekly scheduled execution"
+  ]
+}

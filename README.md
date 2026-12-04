@@ -2,7 +2,7 @@
 
 A local-first NLP engineering project for turning timestamped brand mentions into auditable sentiment summaries and a read-only API. Versioned predictions, explicit coverage, transactional SQLite snapshots, keyless reports, and reproducible evaluation make the evidence inspectable.
 
-**Status: release gates remain open.** Local verification is recorded in [the upgrade report](docs/flagship-upgrade-report.md). Hosted CI and deployment have not been executed for this branch. No production SLA or demonstrated business impact is claimed.
+**Status: release gates remain open.** Local verification is recorded in [the upgrade report](docs/flagship-upgrade-report.md). [Linux CI and Docker smoke checks passed](https://github.com/Axinion/brand-reputation-pipeline/actions/runs/47359108300). Public deployment has not been performed. No production SLA or demonstrated business impact is claimed.
 
 The upgrade lives on `codex/flagship-upgrade`. The commands below check out that branch. See [publication status](docs/publication-status.md) for hosted verification.
 
