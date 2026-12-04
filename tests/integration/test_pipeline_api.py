@@ -182,10 +182,18 @@ def test_restart_recovery_and_corrupt_snapshot(tmp_path):
             ).fetchone()[0]
             == 1
         )
+        good_payload = db.execute("select summary from snapshots").fetchone()[0]
         db.execute("update snapshots set summary='invalid-json'")
     with TestClient(create_app(cfg)) as client:
         assert client.get("/health/ready").status_code == 503
         assert client.get("/health/live").status_code == 200
+    invalid_time = json.loads(good_payload)
+    invalid_time["freshness"] = {"fixture": "invalid-timestamp"}
+    with database.transaction(cfg.db_path) as db:
+        db.execute("UPDATE snapshots SET summary=?", (json.dumps(invalid_time),))
+    with TestClient(create_app(cfg)) as client:
+        assert client.get("/health/ready").status_code == 503
+        assert client.get("/v1/summary").status_code == 503
 
 
 @pytest.fixture(autouse=True)

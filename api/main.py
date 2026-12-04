@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 import database
 from config import Settings
-from pipeline.contracts import ReportSummary
+from pipeline.contracts import ReportSummary, utc
 
 logger = logging.getLogger("brand_api")
 
@@ -77,7 +77,12 @@ def create_app(settings=None):
 
     def state(s):
         now = datetime.now(timezone.utc)
-        times = [datetime.fromisoformat(x) for x in s.freshness.values() if x]
+        try:
+            times = [datetime.fromisoformat(utc(x)) for x in s.freshness.values() if x]
+        except (TypeError, ValueError):
+            return "invalid"
+        if any(t > now + timedelta(minutes=5) for t in times):
+            return "invalid"
         if not times or any(now - t > timedelta(hours=settings.freshness_hours) for t in times):
             return "stale"
         return s.status
