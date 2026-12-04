@@ -4,10 +4,10 @@ A local-first NLP engineering project for turning timestamped brand mentions int
 
 **Status: release gates remain open.** Local verification is recorded in [the upgrade report](docs/flagship-upgrade-report.md). Hosted CI and deployment have not been executed for this branch. No production SLA or demonstrated business impact is claimed.
 
-Use the existing local upgrade checkout for these commands. The GitHub URL does not include these unpushed changes; remote clone instructions apply after owner publication.
+The upgrade lives on `codex/flagship-upgrade`. The commands below check out that branch. See [publication status](docs/publication-status.md) for hosted verification.
 
 ```bash
-git clone https://github.com/Axinion/brand-reputation-pipeline.git
+git clone --branch codex/flagship-upgrade https://github.com/Axinion/brand-reputation-pipeline.git
 cd brand-reputation-pipeline
 python3.11 -m venv .venv
 source .venv/bin/activate
