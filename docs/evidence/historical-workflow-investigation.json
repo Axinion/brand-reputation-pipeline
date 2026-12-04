@@ -1,0 +1,9 @@
+{
+  "method": "Connected GitHub workflow job logs and step metadata, read-only inspection",
+  "runs": [
+    {"run_id": 43719750999, "job_id": 132828955964, "date": "2026-11-15", "observed": ["Reddit returned repeated HTTP 403 Blocked responses", "NLP task reached its 3600-second timeout at 14:37:45 UTC", "Task scheduled a 60-second delay and one retry", "Job cancelled at 15:05:16 UTC, approximately 90 minutes after start", "Raw-data commit step skipped"]},
+    {"run_id": 41308225689, "job_id": 124852945911, "date": "2026-11-01", "observed": ["Reddit returned repeated HTTP 403 Blocked responses", "NLP task reached its 3600-second timeout at 13:50:49 UTC", "Task scheduled a 60-second delay and one retry", "Job cancelled at 14:18:39 UTC, approximately 90 minutes after start", "Raw-data commit step skipped"]}
+  ],
+  "inference": "Timing is consistent with the workflow's 90-minute job timeout after the one-hour NLP timeout and retry. Cancellation actor/reason was not independently returned by the log; do not assert manual cancellation or OOM.",
+  "changes_addressing_findings": ["Unapproved Reddit access disabled", "Incremental version/fingerprint inference with bounded batches", "No automatic whole-pipeline retry for deterministic model errors", "Source status and last-good snapshots preserved"]
+}

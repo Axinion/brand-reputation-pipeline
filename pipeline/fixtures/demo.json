@@ -1,0 +1,134 @@
+[
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-0",
+    "text": "The service is excellent and easy to use!",
+    "timestamp": "2026-12-01T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-1",
+    "text": "The service is broken and terrible.",
+    "timestamp": "2026-12-02T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-2",
+    "text": "The service added a show this week.",
+    "timestamp": "2026-12-01T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-3",
+    "text": "I love the picture quality.",
+    "timestamp": "2026-12-02T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-4",
+    "text": "I hate the new price.",
+    "timestamp": "2026-12-01T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-5",
+    "text": "The service has a new menu.",
+    "timestamp": "2026-12-02T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-6",
+    "text": "The service is good for families.",
+    "timestamp": "2026-12-01T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-7",
+    "text": "The connection is bad tonight.",
+    "timestamp": "2026-12-02T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-8",
+    "text": "The app version is listed in settings.",
+    "timestamp": "2026-12-01T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-9",
+    "text": "A great catalog for the weekend.",
+    "timestamp": "2026-12-02T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-10",
+    "text": "The app is terrible after the update.",
+    "timestamp": "2026-12-01T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  },
+  {
+    "source": "fixture",
+    "source_detail": "authored-v1",
+    "native_id": "demo-11",
+    "text": "The catalog lists ten categories.",
+    "timestamp": "2026-12-02T12:00:00Z",
+    "ingested_at": "2026-12-03T00:00:00Z",
+    "language": "en",
+    "provenance": "Original synthetic fixture authored for software verification; no scraped content",
+    "synthetic": true
+  }
+]

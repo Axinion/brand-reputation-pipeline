@@ -1,299 +1,188 @@
-from datetime import datetime, timezone
+"""Versioned SQLite storage. Legacy tables are preserved, never served implicitly."""
+
+import json
+import sqlite3
+from contextlib import closing, contextmanager
 from pathlib import Path
+from urllib.parse import quote
 
-import sqlite_utils
+from pipeline.contracts import Mention, now_utc
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS schema_versions(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS runs(
+ id TEXT PRIMARY KEY, brand TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT,
+ status TEXT NOT NULL CHECK(status IN ('running','complete','degraded','failed')),
+ mode TEXT NOT NULL, model_version TEXT NOT NULL, config_hash TEXT NOT NULL, code_version TEXT NOT NULL,
+ metadata TEXT NOT NULL DEFAULT '{}', error_code TEXT);
+CREATE TABLE IF NOT EXISTS mentions_v2(
+ id TEXT PRIMARY KEY, brand TEXT NOT NULL, source TEXT NOT NULL, source_detail TEXT NOT NULL,
+ native_id TEXT NOT NULL, timestamp TEXT NOT NULL, ingested_at TEXT NOT NULL,
+ text TEXT NOT NULL, normalized_text TEXT NOT NULL, fingerprint TEXT NOT NULL,
+ rating INTEGER CHECK(rating BETWEEN 1 AND 5), engagement_score REAL, language TEXT NOT NULL CHECK(language='en'),
+ provenance TEXT NOT NULL, synthetic INTEGER NOT NULL CHECK(synthetic IN (0,1)),
+ normalization_version TEXT NOT NULL, url TEXT NOT NULL,
+ UNIQUE(brand,source,source_detail,native_id),
+ CHECK(rating IS NULL OR (source='app_review' AND source_detail IN ('google_play','app_store'))));
+CREATE INDEX IF NOT EXISTS mentions_brand_date ON mentions_v2(brand,timestamp);
+CREATE INDEX IF NOT EXISTS mentions_fingerprint ON mentions_v2(fingerprint);
+CREATE TABLE IF NOT EXISTS predictions_v2(
+ mention_id TEXT NOT NULL REFERENCES mentions_v2(id), model_version TEXT NOT NULL,
+ input_fingerprint TEXT NOT NULL, label TEXT NOT NULL CHECK(label IN ('NEGATIVE','NEUTRAL','POSITIVE','ABSTAIN','ERROR')),
+ payload TEXT NOT NULL, run_id TEXT NOT NULL REFERENCES runs(id),
+ PRIMARY KEY(mention_id,model_version));
+CREATE TABLE IF NOT EXISTS aspects_v2(
+ mention_id TEXT NOT NULL REFERENCES mentions_v2(id), model_version TEXT NOT NULL,
+ term TEXT NOT NULL, category TEXT NOT NULL, label TEXT NOT NULL CHECK(label IN ('NEGATIVE','NEUTRAL','POSITIVE')),
+ confidence REAL NOT NULL CHECK(confidence BETWEEN 0 AND 1),
+ PRIMARY KEY(mention_id,model_version,term,category));
+CREATE TABLE IF NOT EXISTS ingestion_events(
+ run_id TEXT NOT NULL REFERENCES runs(id), ordinal INTEGER NOT NULL, source TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('accepted','duplicate','rejected')), reason TEXT, reference TEXT,
+ PRIMARY KEY(run_id,ordinal));
+CREATE TABLE IF NOT EXISTS legacy_id_map(legacy_id TEXT PRIMARY KEY, mention_id TEXT REFERENCES mentions_v2(id));
+CREATE TABLE IF NOT EXISTS snapshots(
+ brand TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id), summary TEXT NOT NULL, html TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS deliveries(
+ alert_key TEXT NOT NULL, channel TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','sent','failed','skipped')),
+ attempts INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, error_code TEXT,
+ PRIMARY KEY(alert_key,channel));
+"""
 
 
-SCHEMA = {
-    "id": "TEXT PRIMARY KEY",
-    "brand": "TEXT",
-    "source": "TEXT",
-    "source_detail": "TEXT",
-    "timestamp": "TEXT",
-    "text": "TEXT",
-    "normalized_text": "TEXT",
-    "url": "TEXT",
-    "score": "INTEGER",
-    "mention_type": "TEXT",
-    "created_at": "TEXT",
-}
-
-
-def init_db(db_path):
-    db_file = Path(db_path)
-    db_file.parent.mkdir(parents=True, exist_ok=True)
-
-    db = sqlite_utils.Database(db_file)
-    table = db["raw_mentions"]
-    create_columns = dict(SCHEMA)
-    create_columns["id"] = "TEXT"
-    table.create(columns=create_columns, pk="id", if_not_exists=True)
-
-    table.create_index(["timestamp"], if_not_exists=True)
-    table.create_index(["source"], if_not_exists=True)
-    table.create_index(["brand"], if_not_exists=True)
-    table.create_index(["mention_type"], if_not_exists=True)
-
-    print(f"DB initialized at {db_file} | current rows: {table.count}")
+def connect(path, readonly=False):
+    path = Path(path).resolve()
+    if readonly:
+        db = sqlite3.connect(f"file:{quote(str(path))}?mode=ro", uri=True, timeout=5)
+        db.execute("PRAGMA query_only=ON")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(path, timeout=5)
+        db.execute("PRAGMA journal_mode=WAL")
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys=ON")
+    db.execute("PRAGMA busy_timeout=5000")
     return db
 
 
-def init_scored_table(db):
-    table = db["scored_mentions"]
-    columns = {
-        "id": str,
-        "mention_id": str,
-        "brand": str,
-        "source": str,
-        "source_detail": str,
-        "timestamp": str,
-        "aspect": str,
-        "sentiment": str,
-        "confidence": float,
-        "overall_sentiment": str,
-        "overall_score": float,
-        "original_text": str,
-        "created_at": str,
-    }
-    table.create(columns=columns, pk="id", if_not_exists=True)
-    table.create_index(["mention_id"], if_not_exists=True)
-    table.create_index(["brand"], if_not_exists=True)
-    table.create_index(["aspect"], if_not_exists=True)
-    table.create_index(["sentiment"], if_not_exists=True)
-    table.create_index(["timestamp"], if_not_exists=True)
-    print(f"Scored table ready | current rows: {table.count}")
+@contextmanager
+def transaction(path):
+    with closing(connect(path)) as db:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            yield db
 
 
-def insert_mentions(db, mentions, brand_name):
-    table = db["raw_mentions"]
-    before_count = table.count
-    created_at = datetime.now(tz=timezone.utc).isoformat()
+def backup(source, destination):
+    target = Path(destination)
+    if target.exists():
+        raise FileExistsError("backup destination exists")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with closing(connect(source, readonly=True)) as src, closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)
 
-    prepared = []
-    for m in mentions:
-        prepared.append(
-            {
-                "id": m.get("id", ""),
-                "brand": brand_name,
-                "source": m.get("source", ""),
-                "source_detail": m.get("source_detail", ""),
-                "timestamp": m.get("timestamp", ""),
-                "text": m.get("text", ""),
-                "normalized_text": m.get("normalized_text", ""),
-                "url": m.get("url", ""),
-                "score": int(m.get("score", 0) or 0),
-                "mention_type": m.get("mention_type", ""),
-                "created_at": created_at,
-            }
+
+def init_db(path):
+    with closing(connect(path)) as db:
+        db.executescript(SCHEMA)
+        with db:
+            db.execute("INSERT OR IGNORE INTO schema_versions VALUES(2,?)", (now_utc(),))
+
+
+def store_mention(db, mention: Mention):
+    values = mention.model_dump()
+    values.update(
+        id=mention.id,
+        brand=mention.brand.casefold(),
+        normalized_text=mention.normalized_text,
+        fingerprint=mention.fingerprint,
+    )
+    old = db.execute("SELECT fingerprint FROM mentions_v2 WHERE id=?", (mention.id,)).fetchone()
+    columns = list(values)
+    db.execute(
+        f"INSERT INTO mentions_v2 ({','.join(columns)}) VALUES ({','.join('?' for _ in columns)}) ON CONFLICT(id) DO UPDATE SET "
+        + ",".join(f"{k}=excluded.{k}" for k in columns if k not in {"id", "ingested_at"}),
+        list(values.values()),
+    )
+    if old and old[0] != mention.fingerprint:
+        db.execute("DELETE FROM predictions_v2 WHERE mention_id=?", (mention.id,))
+        db.execute("DELETE FROM aspects_v2 WHERE mention_id=?", (mention.id,))
+    return "duplicate" if old and old[0] == mention.fingerprint else "accepted"
+
+
+def store_predictions(db, predictions, fingerprints, run_id, aspects=()):
+    for p in predictions:
+        db.execute(
+            "INSERT INTO predictions_v2 VALUES(?,?,?,?,?,?) ON CONFLICT(mention_id,model_version) DO UPDATE SET input_fingerprint=excluded.input_fingerprint,label=excluded.label,payload=excluded.payload,run_id=excluded.run_id",
+            (
+                p.mention_id,
+                p.model_version,
+                fingerprints[p.mention_id],
+                p.label,
+                p.model_dump_json(),
+                run_id,
+            ),
         )
-
-    if prepared:
-        table.upsert_all(prepared, pk="id")
-
-    after_count = table.count
-    inserted = max(after_count - before_count, 0)
-    print(
-        f"Insert complete for brand '{brand_name}': "
-        f"{inserted} inserted, {len(prepared)} processed."
-    )
-    return inserted
+        db.execute(
+            "DELETE FROM aspects_v2 WHERE mention_id=? AND model_version=?",
+            (p.mention_id, p.model_version),
+        )
+    for a in aspects:
+        db.execute("INSERT INTO aspects_v2 VALUES(?,?,?,?,?,?)", a)
 
 
-def insert_scored(db, records):
-    """Upsert scored aspect records into scored_mentions table."""
-    if not records:
-        print("  No scored records to insert.")
-        return 0
+def migrate(path):
+    """Back up first; migrate trusted structure but quarantine uncertain provenance/labels."""
+    destination = Path(str(path) + ".pre-v2.bak")
+    backup(path, destination)
+    init_db(path)
+    counts = {"accepted": 0, "rejected": 0, "duplicate": 0, "orphaned_legacy_predictions": 0}
+    from pydantic import ValidationError
 
-    now = datetime.now(tz=timezone.utc).isoformat()
-    for r in records:
-        r["created_at"] = now
+    from pipeline.contracts import stable_id
 
-    db["scored_mentions"].upsert_all(records, pk="id")
-    print(f"  Inserted/updated {len(records)} scored records.")
-    return len(records)
-
-
-def init_daily_table(db):
-    """Create brand_health_daily table for time-series aggregation."""
-    table = db["brand_health_daily"]
-    columns = {
-        "id":             str,
-        "brand":          str,
-        "date":           str,
-        "aspect":         str,
-        "avg_score":      float,
-        "mention_count":  int,
-        "positive_count": int,
-        "negative_count": int,
-        "neutral_count":  int,
-        "positive_pct":   float,
-        "negative_pct":   float,
-        "neutral_pct":    float,
-        "created_at":     str,
-    }
-    table.create(columns=columns, pk="id", if_not_exists=True)
-    table.create_index(["date"],   if_not_exists=True)
-    table.create_index(["brand"],  if_not_exists=True)
-    table.create_index(["aspect"], if_not_exists=True)
-    print(f"Daily table ready | current rows: {table.count}")
-    return db
-
-
-def insert_daily_rows(db, records):
-    """Upsert daily aggregated rows into brand_health_daily."""
-    if not records:
-        print("  No daily rows to insert.")
-        return 0
-    now = datetime.now(tz=timezone.utc).isoformat()
-    for r in records:
-        r["created_at"] = now
-    db["brand_health_daily"].upsert_all(records, pk="id")
-    print(f"  Upserted {len(records)} daily rows.")
-    return len(records)
-
-
-def init_alerts_table(db):
-    """Create alerts table for trend spike notifications."""
-    table = db["alerts"]
-    columns = {
-        "id":             str,
-        "brand":          str,
-        "alert_type":     str,
-        "aspect":         str,
-        "date":           str,
-        "score":          float,
-        "baseline_mean":  float,
-        "baseline_std":   float,
-        "z_score":        float,
-        "mention_count":  float,
-        "baseline_count": float,
-        "severity":       str,
-        "top_mentions":   str,
-        "fired_at":       str,
-    }
-    table.create(columns=columns, pk="id", if_not_exists=True)
-    table.create_index(["brand"],      if_not_exists=True)
-    table.create_index(["date"],       if_not_exists=True)
-    table.create_index(["aspect"],     if_not_exists=True)
-    table.create_index(["alert_type"], if_not_exists=True)
-    print(f"Alerts table ready | current rows: {table.count}")
-    return db
-
-
-def insert_alerts(db, alerts):
-    """Upsert alert dicts into the alerts table."""
-    if not alerts:
-        print("  No alerts to insert.")
-        return 0
-    fired_at = datetime.now(tz=timezone.utc).isoformat()
-    for a in alerts:
-        a["fired_at"] = fired_at
-    db["alerts"].upsert_all(alerts, pk="id")
-    print(f"  Inserted/updated {len(alerts)} alerts.")
-    return len(alerts)
-
-
-def get_stats(db, brand_name):
-    """Print and return summary stats for a brand."""
-    rows = list(db.execute("SELECT * FROM raw_mentions WHERE brand = ?", [brand_name]).fetchall())
-
-    if not rows:
-        print(f"No records found for brand: {brand_name}")
-        return {}
-
-    from collections import Counter
-
-    col_names = [d[0] for d in db.execute("SELECT * FROM raw_mentions LIMIT 1").description]
-    records = [dict(zip(col_names, row)) for row in rows]
-
-    by_source = Counter(r["source"] for r in records)
-    by_type = Counter(r["mention_type"] for r in records)
-    timestamps = sorted(r["timestamp"] for r in records if r.get("timestamp"))
-
-    stats = {
-        "total": len(records),
-        "by_source": dict(by_source),
-        "by_type": dict(by_type),
-        "earliest": timestamps[0] if timestamps else None,
-        "latest": timestamps[-1] if timestamps else None,
-    }
-
-    print(f"\n{'='*40}")
-    print(f"Brand: {brand_name}")
-    print(f"Total records: {stats['total']}")
-    print("\nBy source:")
-    for src, count in by_source.most_common():
-        bar = "█" * (count // 10)
-        print(f"  {src:20} {count:>5}  {bar}")
-    print("\nBy type:")
-    for t, count in by_type.most_common():
-        print(f"  {t:20} {count:>5}")
-    print(f"\nDate range: {stats['earliest'][:10]} → {stats['latest'][:10]}")
-    print(f"{'='*40}\n")
-
-    return stats
-
-
-def init_alert_log(db):
-    """
-    Track which alerts have already been fired.
-    Prevents duplicate notifications on repeated pipeline runs.
-    """
-    if "alert_log" not in db.table_names():
-        db["alert_log"].create({
-            "id":        str,
-            "alert_id":  str,
-            "brand":     str,
-            "channel":   str,   # 'slack' or 'email'
-            "fired_at":  str,
-            "status":    str,   # 'sent' or 'failed'
-            "error_msg": str,
-        }, pk="id")
-        db["alert_log"].create_index(["alert_id"], if_not_exists=True)
-        db["alert_log"].create_index(["brand"],    if_not_exists=True)
-        db["alert_log"].create_index(["fired_at"], if_not_exists=True)
-        print("  Created alert_log table")
-    return db
-
-
-def get_unfired_alerts(db, brand_name, lookback_hours=24):
-    """
-    Return alerts that haven't been fired in the last lookback_hours.
-    This is the deduplication query.
-    """
-    from datetime import timedelta
-    cutoff = (
-        datetime.now(tz=timezone.utc) - timedelta(hours=lookback_hours)
-    ).isoformat()
-
-    fired_ids = set(
-        r[0] for r in db.execute(
-            """SELECT DISTINCT alert_id FROM alert_log
-               WHERE brand = ? AND fired_at > ? AND status = 'sent'""",
-            [brand_name, cutoff]
-        ).fetchall()
-    )
-
-    all_alerts = list(db["alerts"].rows_where("brand = ?", [brand_name]))
-    unfired = [a for a in all_alerts if a["id"] not in fired_ids]
-    return unfired
-
-
-def log_alert_fired(db, alert_id, brand_name, channel, status, error_msg=""):
-    """Record that an alert was fired so it won't be sent again."""
-    import hashlib
-
-    log_id = hashlib.md5(
-        f"{alert_id}{channel}{datetime.now().isoformat()}".encode()
-    ).hexdigest()[:16]
-
-    db["alert_log"].insert({
-        "id":        log_id,
-        "alert_id":  alert_id,
-        "brand":     brand_name,
-        "channel":   channel,
-        "fired_at":  datetime.now(tz=timezone.utc).isoformat(),
-        "status":    status,
-        "error_msg": error_msg,
-    })
+    with transaction(path) as db:
+        run = stable_id("migration", now_utc())
+        db.execute(
+            "INSERT INTO runs(id,brand,started_at,status,mode,model_version,config_hash,code_version) VALUES(?,?,?,'running','live','legacy-unverified','migration','migration')",
+            (run, "legacy", now_utc()),
+        )
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "raw_mentions" in tables:
+            for i, row in enumerate(db.execute("SELECT * FROM raw_mentions").fetchall()):
+                r = dict(row)
+                try:
+                    m = Mention(
+                        brand=r["brand"],
+                        source=r["source"],
+                        source_detail=r["source_detail"] or r["source"],
+                        native_id=r["id"],
+                        text=r["text"],
+                        timestamp=r["timestamp"],
+                        ingested_at=r["created_at"],
+                        url=r["url"] or "",
+                        rating=r["score"] if r["source"] == "app_review" else None,
+                        engagement_score=r["score"] if r["source"] == "reddit" else None,
+                        provenance="legacy: native ID unavailable; redistribution unverified",
+                        synthetic=str(r["id"]).startswith("mock_"),
+                    )
+                    status = store_mention(db, m)
+                    db.execute("INSERT OR REPLACE INTO legacy_id_map VALUES(?,?)", (r["id"], m.id))
+                    reason = None
+                except (ValidationError, ValueError, TypeError):
+                    status = "rejected"
+                    reason = "invalid_legacy_contract"
+                counts[status] += 1
+                db.execute(
+                    "INSERT INTO ingestion_events VALUES(?,?,?,?,?,?)",
+                    (run, i, r.get("source", "unknown"), status, reason, stable_id(r.get("id"))),
+                )
+            if "scored_mentions" in tables:
+                counts["orphaned_legacy_predictions"] = db.execute(
+                    "SELECT COUNT(*) FROM scored_mentions s LEFT JOIN raw_mentions r ON s.mention_id=r.id WHERE r.id IS NULL"
+                ).fetchone()[0]
+        db.execute(
+            "UPDATE runs SET status='degraded',ended_at=?,metadata=? WHERE id=?",
+            (now_utc(), json.dumps(counts), run),
+        )
+    return {"backup": str(destination), **counts}

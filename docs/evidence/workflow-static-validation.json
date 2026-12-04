@@ -1,0 +1,26 @@
+[
+  {
+    "file": ".github/workflows/model-smoke.yml",
+    "yaml_parsed": true,
+    "least_privilege": true,
+    "pinned_actions": true,
+    "no_secret_references": true,
+    "hosted_execution": "unverified"
+  },
+  {
+    "file": ".github/workflows/weekly_pipeline.yml",
+    "yaml_parsed": true,
+    "least_privilege": true,
+    "pinned_actions": true,
+    "no_secret_references": true,
+    "hosted_execution": "unverified"
+  },
+  {
+    "file": ".github/workflows/ci.yml",
+    "yaml_parsed": true,
+    "least_privilege": true,
+    "pinned_actions": true,
+    "no_secret_references": true,
+    "hosted_execution": "unverified"
+  }
+]

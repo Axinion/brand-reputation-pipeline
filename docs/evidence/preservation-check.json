@@ -1,0 +1,12 @@
+{
+  "protected_paths": [
+    "data/brand_mentions.db",
+    "nlp/manual_labels.csv",
+    "nlp/metrics.json",
+    "outputs/"
+  ],
+  "changed_paths": [],
+  "historic_metrics_archive_byte_identical": true,
+  "source_data_deleted": false,
+  "history_rewritten": false
+}

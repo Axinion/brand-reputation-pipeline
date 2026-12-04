@@ -1,0 +1,307 @@
+{
+  "synthetic": true,
+  "provenance": "Authored synthetic software fixture; no human annotation or generalization claim",
+  "records": [
+    {
+      "id": "train-0",
+      "native_id": "train-0",
+      "cluster_id": "train-0",
+      "split": "train",
+      "text": "good reliable viewing",
+      "true_label": "POSITIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-1",
+      "native_id": "train-1",
+      "cluster_id": "train-1",
+      "split": "train",
+      "text": "excellent clear playback",
+      "true_label": "POSITIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-2",
+      "native_id": "train-2",
+      "cluster_id": "train-2",
+      "split": "train",
+      "text": "love this quality",
+      "true_label": "POSITIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-3",
+      "native_id": "train-3",
+      "cluster_id": "train-3",
+      "split": "train",
+      "text": "great service choice",
+      "true_label": "POSITIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-4",
+      "native_id": "train-4",
+      "cluster_id": "train-4",
+      "split": "train",
+      "text": "bad unreliable app",
+      "true_label": "NEGATIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-5",
+      "native_id": "train-5",
+      "cluster_id": "train-5",
+      "split": "train",
+      "text": "terrible customer response",
+      "true_label": "NEGATIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-6",
+      "native_id": "train-6",
+      "cluster_id": "train-6",
+      "split": "train",
+      "text": "hate this new price",
+      "true_label": "NEGATIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-7",
+      "native_id": "train-7",
+      "cluster_id": "train-7",
+      "split": "train",
+      "text": "broken streaming again",
+      "true_label": "NEGATIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "train-8",
+      "native_id": "train-8",
+      "cluster_id": "train-8",
+      "split": "train",
+      "text": "new episode added",
+      "true_label": "NEUTRAL",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short",
+        "neutral"
+      ]
+    },
+    {
+      "id": "train-9",
+      "native_id": "train-9",
+      "cluster_id": "train-9",
+      "split": "train",
+      "text": "catalog has categories",
+      "true_label": "NEUTRAL",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short",
+        "neutral"
+      ]
+    },
+    {
+      "id": "train-10",
+      "native_id": "train-10",
+      "cluster_id": "train-10",
+      "split": "train",
+      "text": "menu has sections",
+      "true_label": "NEUTRAL",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short",
+        "neutral"
+      ]
+    },
+    {
+      "id": "train-11",
+      "native_id": "train-11",
+      "cluster_id": "train-11",
+      "split": "train",
+      "text": "settings display version",
+      "true_label": "NEUTRAL",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short",
+        "neutral"
+      ]
+    },
+    {
+      "id": "dev-0",
+      "native_id": "dev-0",
+      "cluster_id": "dev-0",
+      "split": "dev",
+      "text": "good picture quality",
+      "true_label": "POSITIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "dev-1",
+      "native_id": "dev-1",
+      "cluster_id": "dev-1",
+      "split": "dev",
+      "text": "bad picture quality",
+      "true_label": "NEGATIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "dev-2",
+      "native_id": "dev-2",
+      "cluster_id": "dev-2",
+      "split": "dev",
+      "text": "new version listed",
+      "true_label": "NEUTRAL",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short",
+        "neutral"
+      ]
+    },
+    {
+      "id": "test-0",
+      "native_id": "test-0",
+      "cluster_id": "test-0",
+      "split": "test",
+      "text": "excellent viewing quality",
+      "true_label": "POSITIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "test-1",
+      "native_id": "test-1",
+      "cluster_id": "test-1",
+      "split": "test",
+      "text": "terrible broken playback",
+      "true_label": "NEGATIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "test-2",
+      "native_id": "test-2",
+      "cluster_id": "test-2",
+      "split": "test",
+      "text": "catalog has a menu",
+      "true_label": "NEUTRAL",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short",
+        "neutral"
+      ]
+    },
+    {
+      "id": "test-3",
+      "native_id": "test-3",
+      "cluster_id": "test-3",
+      "split": "test",
+      "text": "good clear picture",
+      "true_label": "POSITIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "test-4",
+      "native_id": "test-4",
+      "cluster_id": "test-4",
+      "split": "test",
+      "text": "bad service response",
+      "true_label": "NEGATIVE",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short"
+      ]
+    },
+    {
+      "id": "test-5",
+      "native_id": "test-5",
+      "cluster_id": "test-5",
+      "split": "test",
+      "text": "settings list categories",
+      "true_label": "NEUTRAL",
+      "source": "fixture",
+      "language": "en",
+      "synthetic": true,
+      "slices": [
+        "short",
+        "neutral"
+      ]
+    }
+  ]
+}

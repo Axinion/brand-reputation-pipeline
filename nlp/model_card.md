@@ -1,79 +1,21 @@
-# Model Card — Brand Sentiment Pipeline
+# Model card — version 0.2.0rc1
 
-*Generated: 2026-04-01*
+No model was trained or domain-fine-tuned in this project. Predictions use pretrained checkpoints; synthetic demo classification is an authored software stub.
 
-## Model overview
+| Candidate | Immutable revision | License / intended use |
+| --- | --- | --- |
+| `cardiffnlp/twitter-roberta-base-sentiment-latest` | `3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7` | CC BY 4.0, English three-class sentiment, trained on Twitter/TweetEval upstream |
+| `distilbert/distilbert-base-uncased-finetuned-sst-2-english` | `714eb0fa89d2f80546fda750413ed43d93601a13` | Apache 2.0, English binary SST-2 baseline |
+| Synthetic lexicon v1 | Repository code | Software demo only; no measured NLP validity |
 
-Two-stage sentiment analysis pipeline for brand reputation monitoring:
+Upstream [Cardiff model card](https://huggingface.co/cardiffnlp/twitter-roberta-base-sentiment-latest) defines negative/neutral/positive and its training domain. [DistilBERT model card](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english) describes the binary classifier. Model registry metadata was retrieved directly and immutable weights ran locally on CPU. Weights remain outside the repository. This repository's missing code license is not a model-weight license.
 
-| Stage | Model | Purpose |
-|-------|-------|---------|
-| 1 — Aspect extraction | PyABSA ATEPC (multilingual) | Extract aspect terms and per-aspect sentiment |
-| 2 — Overall fallback  | distilBERT-SST2             | Overall sentiment for records with no aspects found |
+All eligible mentions receive a separate overall prediction, abstention or explicit error. Aspects never substitute for overall labels; ratings/annotations are not passed into inference. Labels, full probabilities, truncation, preprocessing/inference/model version and run IDs are stored. Unknown confidence is not semantic neutral. Default threshold zero makes no selective-calibration claim. Explicit unavailable MPS/CUDA fails; verified hardware is CPU on macOS arm64, Python 3.11.11.
 
-## Evaluation dataset
+Fresh local comparison uses 19 non-mock legacy news items, split 11/4/4. Label provenance and blinding remain unverified; only four test items means no strong model ranking. Majority, TF-IDF/logistic and three-class RoBERTa each initially measured 25% accuracy. Binary corrected baseline uses abstention and reports coverage separately; the historical neutral heuristic is also reproduced as a named comparator. Exact results, per-class support, confusion matrices, source/language/slice breakdowns, ECE/Brier, grouped uncertainty and execution manifests are in `docs/evidence/legacy-exploratory-evaluation.json`. Historic results are preserved unchanged under `docs/history`, not represented as rerun or improvement.
 
-- **Source:** Google Play Store reviews (Netflix app)
-- **Ground truth:** Star ratings mapped to sentiment labels
-- **Mapping:** 1–2 stars = NEGATIVE, 3 stars = NEUTRAL, 4–5 stars = POSITIVE
-- **Evaluation set size:** 189 records
+Default RoBERTa is a semantic-capability choice; it has not demonstrated domain superiority. CPU timing/parameter sizes appear in `docs/evidence/model-benchmark.json` on 24 identical synthetic inputs; warm throughput is not a production SLA. Historical manual metrics included 81 mock-linked examples. Better independent labels, source coverage, neutral/mixed/sarcastic annotations and data rights are release blockers. No ABSA accuracy is available: a reproducibly pinned extraction artifact and independent aspect gold are still needed. The optional extractor contract and exact term/category/joint metric implementation are tested with synthetic examples.
 
-## Overall results
+Failure risks: source/domain shift; sarcasm/negation; genuinely mixed sentiment; context beyond token truncation; selection/class imbalance; unvalidated language declaration; uncalibrated confidence; source freshness and collection gaps. Health index and alerts are descriptive heuristics, not business outcomes. Do not use these outputs for consequential decisions without validation and human review.
 
-| Metric | Value |
-|--------|-------|
-| Overall accuracy | 83.1% |
-| Evaluation samples | 189 |
-
-## Per-class metrics
-
-| Class | Precision | Recall | F1 | Support |
-|-------|-----------|--------|----|---------|
-| POSITIVE | 0.323 | 0.667 | 0.435 | 15 |
-| NEGATIVE | 0.974 | 0.850 | 0.907 | 173 |
-| NEUTRAL | 0.000 | 0.000 | 0.000 | 1 |
-
-## Confidence analysis
-
-Higher-confidence predictions are more accurate:
-
-| Confidence band | N | Accuracy |
-|----------------|---|----------|
-| low    (< 0.75) | 7 | 0.0% |
-| medium (0.75-0.90) | 15 | 26.7% |
-| high   (> 0.90) | 167 | 91.6% |
-
-## Manual evaluation (Reddit + news)
-
-- **Labelled by:** human annotator
-- **Sample size:** 100 records
-- **Overall accuracy:** 70.0%
-
-| Source | N | Accuracy |
-|--------|---|----------|
-| news | 19 | 36.8% |
-| reddit | 81 | 77.8% |
-
-| Class | Precision | Recall | F1 |
-|-------|-----------|--------|----|
-| POSITIVE | 0.750 | 0.730 | 0.740 |
-| NEGATIVE | 0.750 | 0.824 | 0.785 |
-| NEUTRAL | 0.125 | 0.083 | 0.100 |
-
-## Limitations
-
-- **NEUTRAL detection**: F1 ≈ 0.10 on both evaluations — distilBERT-SST2 is a binary classifier; neutral is inferred from confidence below 0.75, not a trained class. A three-class fine-tuned model would improve this materially
-- **News accuracy (36.8%)**: news articles often mention Netflix incidentally alongside competitors; a relevance filter upstream would remove these before the sentiment model sees them
-- **PyABSA aspect coverage**: 35% of records yield aspect-level signals; the remaining 65% fall back to distilBERT overall sentiment
-- **Mock Reddit data**: live Reddit scraping was blocked by the environment; mock data follows similar linguistic patterns but lacks full diversity. Real Reddit data will improve coverage and evaluation quality
-- **No fine-tuning**: both models are used zero-shot — fine-tuning on Netflix-specific labelled data would materially improve POSITIVE and NEUTRAL class performance
-
-## Usage
-
-```python
-from nlp.sentiment_engine import run_sentiment_pipeline, run_fallback_pipeline
-from config import BRAND_NAME, DB_PATH
-
-run_sentiment_pipeline(db_path=DB_PATH, brand_name=BRAND_NAME)
-run_fallback_pipeline(db_path=DB_PATH, brand_name=BRAND_NAME)
-```
+A separate executed review-star test (60 reviews, selected newest-300 subset from 7,186 eligible rows) measured RoBERTa accuracy 81.67% and macro F1 0.6724, TF-IDF/logistic 78.33% and 0.5218, and train-majority 66.67% and 0.2667. Supports are 14 negative / 6 neutral / 40 positive. These are weak star-agreement metrics, not human text accuracy or a comparison on the historical 189-item population. See `docs/evidence/weak-review-evaluation.json` and the expanded protocol in `docs/evaluation.md`.

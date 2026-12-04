@@ -1,0 +1,8 @@
+{
+  "scope": "All reachable Git blobs; finite credential pattern scan, not a comprehensive secret/privacy certification",
+  "blobs": 227,
+  "bytes": 352231539,
+  "credential_findings": [],
+  "pii_heuristic": {},
+  "privacy_note": "Source text may contain personal information beyond these patterns; historical data remains unapproved for redistribution."
+}
