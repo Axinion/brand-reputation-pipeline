@@ -6,7 +6,7 @@ Review date: December 4, 2026 (America/Chicago). **Verdict: NOT RELEASE-READY.**
 
 - Starting branch/commit: `main` / `b4a9ca1c5b81daf6044a4e41c28ccce0750d6512`.
 - Dedicated branch: `codex/flagship-upgrade`.
-- Ending tested implementation commit: `e10b1af763a9b257b2aeb8bcb997cf3c7672db60`. Subsequent evidence/report-only commits may follow; use `git rev-parse codex/flagship-upgrade` for the final report commit (a report cannot contain its own commit hash). The final response supplies that exact HEAD.
+- Ending tested implementation commit: `fd122ea3c5cb7f6b27377282d8489a2be7fc83c7`. Subsequent evidence/report-only commits may follow; use `git rev-parse codex/flagship-upgrade` for the final report commit (a report cannot contain its own commit hash). The final response supplies that exact HEAD.
 - Initial checkout clean. Existing raw DB, manual labels, generated historical reports and historical metrics were preserved. No merge, remote push, public deployment, release/tag, history rewrite, existing-data deletion or external alert was performed.
 - Acceptance contract is copied verbatim to `docs/flagship-specification.md`; SHA-256 `e4c906ba80859b7dccbd45bad211e013426f9e21a40b87717ea757cd630344a2`. This report maps checklist bullets by section and their original order.
 - Final working tree is intended clean after the report commit. Runtime DBs/weights/private evaluation text remain ignored; they are not public release artifacts. Exact status is checked at the end, not inferred from a commit command.
@@ -24,7 +24,7 @@ Important adaptations: original unauthenticated Reddit/review collection is disa
 | Check | Actual result / evidence |
 | --- | --- |
 | Baseline `python3.11 -m pytest` | Failed: pytest absent. No baseline test suite existed. |
-| Final `python -m pytest` with scoped coverage | **40 passed**; 1070/1246 measured statements, **85.87%**; `docs/evidence/tests.txt`, `coverage.xml`, `runtime/coverage.json`. Scope includes config, DB, pipeline, analytics, API, evaluator/inference, scrapers and report summary/render; optional Prefect task and real model loader are not claimed fully unit-covered. |
+| Final `python -m pytest` with scoped coverage | **40 passed**; 1075/1251 measured statements, **85.93%**; `docs/evidence/tests.txt`, `coverage.xml`, `runtime/coverage.json`. Scope includes config, DB, pipeline, analytics, API, evaluator/inference, scrapers and report summary/render; optional Prefect task and real model loader are not claimed fully unit-covered. |
 | `ruff check .`, `ruff format --check .` | Exit 0; corresponding evidence logs. |
 | `mypy config.py pipeline/contracts.py` | Exit 0; focused contract scope, not repository-wide static typing. |
 | Worker `pip check`; independent API `uv pip check --python .venv-api/bin/python` | Passed; exact installed worker versions recorded. API-only import loaded no Torch/Transformers/Prefect/pandas/sklearn. Built CLI executed outside checkout with explicit temporary paths. |

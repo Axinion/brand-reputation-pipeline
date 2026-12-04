@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "brand": "Netflix",
-  "run_id": "471e2687-d3b5-4406-bc78-36dbcaa6e1e7",
+  "run_id": "ce29d29f-016d-4c62-bf08-1578c336dd84",
   "status": "complete",
   "mode": "demo",
   "as_of": "2026-12-03T00:00:00+00:00",
-  "generated_at": "2026-12-04T06:41:50.029179+00:00",
+  "generated_at": "2026-12-04T06:50:33.497378+00:00",
   "period_start": "2026-11-26T00:00:00+00:00",
   "previous_start": "2026-11-19T00:00:00+00:00",
   "model_version": "e0b9225bc52c1d995ec487375f63d7b6685bfe8678ab82a8b0a70fd194caaa67",

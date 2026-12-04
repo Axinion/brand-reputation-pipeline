@@ -1,0 +1,17 @@
+{
+  "method": "Isolated headless Chrome device-metrics emulation; actual generated fixture report; no horizontal overflow",
+  "viewports": [
+    {
+      "width": 375,
+      "scroll": 375,
+      "height": 2734,
+      "title": "Netflix weekly evidence"
+    },
+    {
+      "width": 1200,
+      "scroll": 1185,
+      "height": 2111,
+      "title": "Netflix weekly evidence"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "brand": "Netflix",
-  "run_id": "29b05e08-361f-48aa-beec-d1a1e9381f4c",
+  "run_id": "259abbd3-73e3-44a6-bdb0-74bd8b02a497",
   "status": "complete",
   "mode": "demo",
   "as_of": "2026-12-03T00:00:00+00:00",
-  "generated_at": "2026-12-04T06:41:49.889923+00:00",
+  "generated_at": "2026-12-04T13:34:44.627913+00:00",
   "period_start": "2026-11-26T00:00:00+00:00",
   "previous_start": "2026-11-19T00:00:00+00:00",
   "model_version": "e0b9225bc52c1d995ec487375f63d7b6685bfe8678ab82a8b0a70fd194caaa67",
@@ -108,4 +108,4 @@
     "No external alerts or LLM narrative were sent."
   ]
 }
-{"run_id": "29b05e08-361f-48aa-beec-d1a1e9381f4c", "stage": "complete", "status": "complete", "counts": {"ingested": 12, "duplicate": 12, "inference_eligible": 0, "inference_failed": 0, "inference_abstained": 0}, "duration_seconds": 0.023064584005624056}
+{"run_id": "259abbd3-73e3-44a6-bdb0-74bd8b02a497", "stage": "complete", "status": "complete", "counts": {"ingested": 12, "duplicate": 12, "inference_eligible": 0, "inference_failed": 0, "inference_abstained": 0}, "duration_seconds": 0.021645958011504263}

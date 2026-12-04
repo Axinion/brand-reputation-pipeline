@@ -28,7 +28,7 @@ analytics/health_score.py        17      1    94%   15
 analytics/monitoring.py           8      1    88%   8
 analytics/trend_detector.py      19      1    95%   44
 api/__init__.py                   0      0   100%
-api/main.py                     116      5    96%   67, 72, 132, 170-171
+api/main.py                     121      5    96%   67, 72, 85, 175-176
 config.py                        70      5    93%   38-39, 50, 54, 56
 database.py                      81      0   100%
 nlp/evaluator.py                183     19    90%   21-22, 34, 41, 89, 157, 161, 168, 176, 178, 231, 234, 287, 290-296, 315, 426-427
@@ -47,7 +47,7 @@ scrapers/normalizer.py           33      1    97%   51
 scrapers/reddit_scraper.py        6      2    67%   9, 13
 scrapers/review_scraper.py        6      6     0%   4-15
 -----------------------------------------------------------
-TOTAL                          1246    176    86%
+TOTAL                          1251    176    86%
 Coverage XML written to file coverage.xml
 Coverage JSON written to file runtime/coverage.json
-============================== 40 passed in 4.15s ==============================
+============================== 40 passed in 4.28s ==============================
