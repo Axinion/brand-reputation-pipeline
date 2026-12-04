@@ -1,11 +1,12 @@
 """Versioned SQLite storage. Legacy tables are preserved, never served implicitly."""
+
 import json
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
-from pipeline.contracts import Mention, Prediction, now_utc
+from pipeline.contracts import Mention, now_utc
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_versions(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
@@ -90,10 +91,19 @@ def init_db(path):
 
 def store_mention(db, mention: Mention):
     values = mention.model_dump()
-    values.update(id=mention.id, brand=mention.brand.casefold(), normalized_text=mention.normalized_text, fingerprint=mention.fingerprint)
+    values.update(
+        id=mention.id,
+        brand=mention.brand.casefold(),
+        normalized_text=mention.normalized_text,
+        fingerprint=mention.fingerprint,
+    )
     old = db.execute("SELECT fingerprint FROM mentions_v2 WHERE id=?", (mention.id,)).fetchone()
     columns = list(values)
-    db.execute(f"INSERT INTO mentions_v2 ({','.join(columns)}) VALUES ({','.join('?' for _ in columns)}) ON CONFLICT(id) DO UPDATE SET " + ",".join(f"{k}=excluded.{k}" for k in columns if k not in {"id", "ingested_at"}), list(values.values()))
+    db.execute(
+        f"INSERT INTO mentions_v2 ({','.join(columns)}) VALUES ({','.join('?' for _ in columns)}) ON CONFLICT(id) DO UPDATE SET "
+        + ",".join(f"{k}=excluded.{k}" for k in columns if k not in {"id", "ingested_at"}),
+        list(values.values()),
+    )
     if old and old[0] != mention.fingerprint:
         db.execute("DELETE FROM predictions_v2 WHERE mention_id=?", (mention.id,))
         db.execute("DELETE FROM aspects_v2 WHERE mention_id=?", (mention.id,))
@@ -102,10 +112,23 @@ def store_mention(db, mention: Mention):
 
 def store_predictions(db, predictions, fingerprints, run_id, aspects=()):
     for p in predictions:
-        db.execute("INSERT INTO predictions_v2 VALUES(?,?,?,?,?,?) ON CONFLICT(mention_id,model_version) DO UPDATE SET input_fingerprint=excluded.input_fingerprint,label=excluded.label,payload=excluded.payload,run_id=excluded.run_id", (p.mention_id, p.model_version, fingerprints[p.mention_id], p.label, p.model_dump_json(), run_id))
-        db.execute("DELETE FROM aspects_v2 WHERE mention_id=? AND model_version=?", (p.mention_id,p.model_version))
+        db.execute(
+            "INSERT INTO predictions_v2 VALUES(?,?,?,?,?,?) ON CONFLICT(mention_id,model_version) DO UPDATE SET input_fingerprint=excluded.input_fingerprint,label=excluded.label,payload=excluded.payload,run_id=excluded.run_id",
+            (
+                p.mention_id,
+                p.model_version,
+                fingerprints[p.mention_id],
+                p.label,
+                p.model_dump_json(),
+                run_id,
+            ),
+        )
+        db.execute(
+            "DELETE FROM aspects_v2 WHERE mention_id=? AND model_version=?",
+            (p.mention_id, p.model_version),
+        )
     for a in aspects:
-        db.execute("INSERT INTO aspects_v2 VALUES(?,?,?,?,?,?,?)", a)
+        db.execute("INSERT INTO aspects_v2 VALUES(?,?,?,?,?,?)", a)
 
 
 def migrate(path):
@@ -114,25 +137,52 @@ def migrate(path):
     backup(path, destination)
     init_db(path)
     counts = {"accepted": 0, "rejected": 0, "duplicate": 0, "orphaned_legacy_predictions": 0}
-    from pipeline.contracts import stable_id
     from pydantic import ValidationError
+
+    from pipeline.contracts import stable_id
+
     with transaction(path) as db:
         run = stable_id("migration", now_utc())
-        db.execute("INSERT INTO runs(id,brand,started_at,status,mode,model_version,config_hash,code_version) VALUES(?,?,?,'running','live','legacy-unverified','migration','migration')", (run,"legacy",now_utc()))
+        db.execute(
+            "INSERT INTO runs(id,brand,started_at,status,mode,model_version,config_hash,code_version) VALUES(?,?,?,'running','live','legacy-unverified','migration','migration')",
+            (run, "legacy", now_utc()),
+        )
         tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if "raw_mentions" in tables:
             for i, row in enumerate(db.execute("SELECT * FROM raw_mentions").fetchall()):
                 r = dict(row)
                 try:
-                    m = Mention(brand=r['brand'],source=r['source'],source_detail=r['source_detail'] or r['source'],native_id=r['id'],text=r['text'],timestamp=r['timestamp'],ingested_at=r['created_at'],url=r['url'] or '',rating=r['score'] if r['source']=='app_review' else None,engagement_score=r['score'] if r['source']=='reddit' else None,provenance="legacy: native ID unavailable; redistribution unverified",synthetic=str(r['id']).startswith('mock_'))
-                    status=store_mention(db,m)
-                    db.execute("INSERT OR REPLACE INTO legacy_id_map VALUES(?,?)",(r['id'],m.id))
-                    reason=None
-                except (ValidationError,ValueError,TypeError):
-                    status="rejected"; reason="invalid_legacy_contract"
-                counts[status]+=1
-                db.execute("INSERT INTO ingestion_events VALUES(?,?,?,?,?,?)",(run,i,r.get('source','unknown'),status,reason,stable_id(r.get('id'))))
+                    m = Mention(
+                        brand=r["brand"],
+                        source=r["source"],
+                        source_detail=r["source_detail"] or r["source"],
+                        native_id=r["id"],
+                        text=r["text"],
+                        timestamp=r["timestamp"],
+                        ingested_at=r["created_at"],
+                        url=r["url"] or "",
+                        rating=r["score"] if r["source"] == "app_review" else None,
+                        engagement_score=r["score"] if r["source"] == "reddit" else None,
+                        provenance="legacy: native ID unavailable; redistribution unverified",
+                        synthetic=str(r["id"]).startswith("mock_"),
+                    )
+                    status = store_mention(db, m)
+                    db.execute("INSERT OR REPLACE INTO legacy_id_map VALUES(?,?)", (r["id"], m.id))
+                    reason = None
+                except (ValidationError, ValueError, TypeError):
+                    status = "rejected"
+                    reason = "invalid_legacy_contract"
+                counts[status] += 1
+                db.execute(
+                    "INSERT INTO ingestion_events VALUES(?,?,?,?,?,?)",
+                    (run, i, r.get("source", "unknown"), status, reason, stable_id(r.get("id"))),
+                )
             if "scored_mentions" in tables:
-                counts['orphaned_legacy_predictions']=db.execute("SELECT COUNT(*) FROM scored_mentions s LEFT JOIN raw_mentions r ON s.mention_id=r.id WHERE r.id IS NULL").fetchone()[0]
-        db.execute("UPDATE runs SET status='degraded',ended_at=?,metadata=? WHERE id=?",(now_utc(),json.dumps(counts),run))
-    return {"backup":str(destination),**counts}
+                counts["orphaned_legacy_predictions"] = db.execute(
+                    "SELECT COUNT(*) FROM scored_mentions s LEFT JOIN raw_mentions r ON s.mention_id=r.id WHERE r.id IS NULL"
+                ).fetchone()[0]
+        db.execute(
+            "UPDATE runs SET status='degraded',ended_at=?,metadata=? WHERE id=?",
+            (now_utc(), json.dumps(counts), run),
+        )
+    return {"backup": str(destination), **counts}

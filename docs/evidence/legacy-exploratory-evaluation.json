@@ -1,0 +1,4221 @@
+{
+  "manifest": {
+    "dataset_sha256": "480086807a03dbe9371605f6bd5dc523e2bfc6c6ea4da7f41d7e564dfc1f4539",
+    "seed": 42,
+    "execution_date": "2026-12-04T06:17:24.773824+00:00",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "synthetic": false,
+    "provenance": "Legacy manual CSV; annotator identity, blinding, agreement, sampling and rights UNVERIFIED. Local exploratory evaluation only; not independent gold. Predictions regenerated from text. Synthetic IDs excluded. Chronological duplicate-cluster split; group interval overlap possible, not a strict temporal generalization study.",
+    "split_ids": {
+      "train": [
+        "97ad1c7c43060b1d",
+        "1b226e7b7442fdcc",
+        "8dc0cad6ef48e28c",
+        "c6e0bbd711c05347",
+        "6f9f8fc58c14602f",
+        "c12bd104ac2307c0",
+        "8f64d2ef642e69da",
+        "5fcf851fcfdd39c1",
+        "f58659f93e5e4f35",
+        "c12bd104ac2307c0",
+        "c527399670d06d07"
+      ],
+      "dev": [
+        "b9787f157052337d",
+        "f08e0d0faae6fcb6",
+        "137f3b49ff90c1f9",
+        "cffe9d14b7a54e41"
+      ],
+      "test": [
+        "de327a5113a69fc7",
+        "7db7aaa402aaf4be",
+        "60b76f8bc36e9c24",
+        "fa678d3e38306693"
+      ]
+    },
+    "development_scores": {
+      "None": 0.2,
+      "balanced": 0.0
+    },
+    "selected_weight": "None",
+    "timing": {
+      "train_majority": {
+        "seconds_including_load": 3.708992153406143e-06,
+        "version": "train-majority-v1"
+      },
+      "tfidf_logistic": {
+        "seconds_including_load": 0.0004673750081565231,
+        "version": "tfidf-logistic-seed42-weight=None"
+      },
+      "binary_sst2": {
+        "seconds_including_load": 3.3343962079961784,
+        "version": "distilbert/distilbert-base-uncased-finetuned-sst-2-english@714eb0fa89d2f80546fda750413ed43d93601a13:tokens=256:preprocess=v2"
+      },
+      "three_class_roberta": {
+        "seconds_including_load": 0.8406550000072457,
+        "version": "cardiffnlp/twitter-roberta-base-sentiment-latest@3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7:tokens=256:preprocess=v2"
+      }
+    },
+    "threshold": {
+      "three_class": 0,
+      "binary": 0.75,
+      "note": "binary historical setting; no threshold optimized on test"
+    }
+  },
+  "metrics": {
+    "train_majority": {
+      "n": 4,
+      "accuracy": 0.25,
+      "accepted_accuracy": 0.25,
+      "macro_f1": 0.13333333333333333,
+      "weighted_f1": 0.1,
+      "balanced_accuracy": 0.3333333333333333,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "missing": 0,
+      "failed": 0,
+      "per_class": {
+        "NEGATIVE": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "NEUTRAL": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "support": 1
+        },
+        "POSITIVE": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        }
+      },
+      "labels": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE"
+      ],
+      "prediction_columns": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE",
+        "ABSTAIN",
+        "ERROR",
+        "MISSING"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "calibration": {
+        "n": 4,
+        "ece": 0.75,
+        "brier": 1.5,
+        "reliability": [
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "n": 4,
+            "confidence": 1.0,
+            "accuracy": 0.25
+          }
+        ],
+        "risk_coverage": [
+          {
+            "coverage": 0.25,
+            "risk": 0.0
+          },
+          {
+            "coverage": 0.5,
+            "risk": 0.5
+          },
+          {
+            "coverage": 0.75,
+            "risk": 0.6666666666666667
+          },
+          {
+            "coverage": 1.0,
+            "risk": 0.75
+          }
+        ]
+      },
+      "by_source": {
+        "news": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.13333333333333333,
+          "weighted_f1": 0.1,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.13333333333333333,
+          "weighted_f1": 0.1,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "error_slices": {
+        "neutral": {
+          "n": 1,
+          "accuracy": 1.0,
+          "accepted_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "balanced_accuracy": 1.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "mixed": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "sarcasm": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "negation": {
+          "n": 1,
+          "accuracy": 1.0,
+          "accepted_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "balanced_accuracy": 1.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "short": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "long": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "source_shift": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "unsupported_language": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "tfidf_logistic": {
+      "n": 4,
+      "accuracy": 0.25,
+      "accepted_accuracy": 0.25,
+      "macro_f1": 0.13333333333333333,
+      "weighted_f1": 0.1,
+      "balanced_accuracy": 0.3333333333333333,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "missing": 0,
+      "failed": 0,
+      "per_class": {
+        "NEGATIVE": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "NEUTRAL": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "support": 1
+        },
+        "POSITIVE": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        }
+      },
+      "labels": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE"
+      ],
+      "prediction_columns": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE",
+        "ABSTAIN",
+        "ERROR",
+        "MISSING"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "calibration": {
+        "n": 4,
+        "ece": 0.2315504655058927,
+        "brier": 0.7559967215566834,
+        "reliability": [
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 4,
+            "confidence": 0.4815504655058927,
+            "accuracy": 0.25
+          }
+        ],
+        "risk_coverage": [
+          {
+            "coverage": 0.25,
+            "risk": 1.0
+          },
+          {
+            "coverage": 0.5,
+            "risk": 1.0
+          },
+          {
+            "coverage": 0.75,
+            "risk": 1.0
+          },
+          {
+            "coverage": 1.0,
+            "risk": 0.75
+          }
+        ]
+      },
+      "by_source": {
+        "news": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.13333333333333333,
+          "weighted_f1": 0.1,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.13333333333333333,
+          "weighted_f1": 0.1,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "error_slices": {
+        "neutral": {
+          "n": 1,
+          "accuracy": 1.0,
+          "accepted_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "balanced_accuracy": 1.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "mixed": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "sarcasm": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "negation": {
+          "n": 1,
+          "accuracy": 1.0,
+          "accepted_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "balanced_accuracy": 1.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "short": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "long": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "source_shift": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "unsupported_language": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "binary_sst2_legacy_heuristic": {
+      "n": 4,
+      "accuracy": 0.25,
+      "accepted_accuracy": 0.25,
+      "macro_f1": 0.3333333333333333,
+      "weighted_f1": 0.25,
+      "balanced_accuracy": 0.3333333333333333,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "missing": 0,
+      "failed": 0,
+      "per_class": {
+        "NEGATIVE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "POSITIVE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        }
+      },
+      "labels": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE"
+      ],
+      "prediction_columns": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE",
+        "ABSTAIN",
+        "ERROR",
+        "MISSING"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "calibration": {
+        "n": 0,
+        "ece": null,
+        "brier": null,
+        "reliability": [],
+        "risk_coverage": []
+      },
+      "by_source": {
+        "news": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.3333333333333333,
+          "weighted_f1": 0.25,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.3333333333333333,
+          "weighted_f1": 0.25,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "error_slices": {
+        "neutral": {
+          "n": 1,
+          "accuracy": 0.0,
+          "accepted_accuracy": 0.0,
+          "macro_f1": 0.0,
+          "weighted_f1": 0.0,
+          "balanced_accuracy": 0.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "mixed": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "sarcasm": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "negation": {
+          "n": 1,
+          "accuracy": 0.0,
+          "accepted_accuracy": 0.0,
+          "macro_f1": 0.0,
+          "weighted_f1": 0.0,
+          "balanced_accuracy": 0.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "short": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "long": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "source_shift": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "unsupported_language": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "binary_sst2": {
+      "n": 4,
+      "accuracy": 0.25,
+      "accepted_accuracy": 0.5,
+      "macro_f1": 0.3333333333333333,
+      "weighted_f1": 0.25,
+      "balanced_accuracy": 0.3333333333333333,
+      "coverage": 0.5,
+      "abstention_rate": 0.5,
+      "missing": 0,
+      "failed": 0,
+      "per_class": {
+        "NEGATIVE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "NEUTRAL": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "POSITIVE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        }
+      },
+      "labels": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE"
+      ],
+      "prediction_columns": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE",
+        "ABSTAIN",
+        "ERROR",
+        "MISSING"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "calibration": {
+        "n": 4,
+        "ece": 0.5060146600008011,
+        "brier": 0.7788820155961917,
+        "reliability": [
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 1,
+            "confidence": 0.5798065066337585,
+            "accuracy": 1.0
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 1,
+            "confidence": 0.6206856966018677,
+            "accuracy": 0.0
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "n": 2,
+            "confidence": 0.9915897250175476,
+            "accuracy": 0.5
+          }
+        ],
+        "risk_coverage": [
+          {
+            "coverage": 0.25,
+            "risk": 1.0
+          },
+          {
+            "coverage": 0.5,
+            "risk": 0.5
+          },
+          {
+            "coverage": 0.75,
+            "risk": 0.6666666666666667
+          },
+          {
+            "coverage": 1.0,
+            "risk": 0.5
+          }
+        ]
+      },
+      "by_source": {
+        "news": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "weighted_f1": 0.25,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 0.5,
+          "abstention_rate": 0.5,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "weighted_f1": 0.25,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 0.5,
+          "abstention_rate": 0.5,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "error_slices": {
+        "neutral": {
+          "n": 1,
+          "accuracy": 0.0,
+          "accepted_accuracy": 0.0,
+          "macro_f1": 0.0,
+          "weighted_f1": 0.0,
+          "balanced_accuracy": 0.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "mixed": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "sarcasm": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "negation": {
+          "n": 1,
+          "accuracy": 0.0,
+          "accepted_accuracy": 0.0,
+          "macro_f1": 0.0,
+          "weighted_f1": 0.0,
+          "balanced_accuracy": 0.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": 0.0,
+              "recall": null,
+              "f1": 0.0,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "short": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "long": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "source_shift": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "unsupported_language": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "three_class_roberta": {
+      "n": 4,
+      "accuracy": 0.25,
+      "accepted_accuracy": 0.25,
+      "macro_f1": 0.13333333333333333,
+      "weighted_f1": 0.1,
+      "balanced_accuracy": 0.3333333333333333,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "missing": 0,
+      "failed": 0,
+      "per_class": {
+        "NEGATIVE": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "NEUTRAL": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "support": 1
+        },
+        "POSITIVE": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        }
+      },
+      "labels": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE"
+      ],
+      "prediction_columns": [
+        "NEGATIVE",
+        "NEUTRAL",
+        "POSITIVE",
+        "ABSTAIN",
+        "ERROR",
+        "MISSING"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "calibration": {
+        "n": 4,
+        "ece": 0.4426482021808624,
+        "brier": 0.9625259392223531,
+        "reliability": [
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 3,
+            "confidence": 0.64364093542099,
+            "accuracy": 0.3333333333333333
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "n": 1,
+            "confidence": 0.8396700024604797,
+            "accuracy": 0.0
+          }
+        ],
+        "risk_coverage": [
+          {
+            "coverage": 0.25,
+            "risk": 1.0
+          },
+          {
+            "coverage": 0.5,
+            "risk": 1.0
+          },
+          {
+            "coverage": 0.75,
+            "risk": 1.0
+          },
+          {
+            "coverage": 1.0,
+            "risk": 0.75
+          }
+        ]
+      },
+      "by_source": {
+        "news": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.13333333333333333,
+          "weighted_f1": 0.1,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "by_language": {
+        "en": {
+          "n": 4,
+          "accuracy": 0.25,
+          "accepted_accuracy": 0.25,
+          "macro_f1": 0.13333333333333333,
+          "weighted_f1": 0.1,
+          "balanced_accuracy": 0.3333333333333333,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "NEUTRAL": {
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "error_slices": {
+        "neutral": {
+          "n": 1,
+          "accuracy": 1.0,
+          "accepted_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "balanced_accuracy": 1.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "mixed": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "sarcasm": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "negation": {
+          "n": 1,
+          "accuracy": 1.0,
+          "accepted_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "balanced_accuracy": 1.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "short": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "long": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "source_shift": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "unsupported_language": {
+          "n": 0,
+          "accuracy": null,
+          "accepted_accuracy": null,
+          "macro_f1": null,
+          "weighted_f1": null,
+          "balanced_accuracy": null,
+          "coverage": null,
+          "abstention_rate": null,
+          "missing": 0,
+          "failed": 0,
+          "per_class": {
+            "NEGATIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "NEUTRAL": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            },
+            "POSITIVE": {
+              "precision": null,
+              "recall": null,
+              "f1": null,
+              "support": 0
+            }
+          },
+          "labels": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE"
+          ],
+          "prediction_columns": [
+            "NEGATIVE",
+            "NEUTRAL",
+            "POSITIVE",
+            "ABSTAIN",
+            "ERROR",
+            "MISSING"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "paired_comparison": {
+    "tfidf_logistic": {
+      "n": 4,
+      "clusters": 4,
+      "seed": 42,
+      "repeats": 500,
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci95": [
+        0.0,
+        0.0
+      ],
+      "macro_f1_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "binary_sst2_legacy_heuristic": {
+      "n": 4,
+      "clusters": 4,
+      "seed": 42,
+      "repeats": 500,
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci95": [
+        -0.75,
+        0.75
+      ],
+      "macro_f1_delta_ci95": [
+        -0.42857142857142855,
+        0.3333333333333333
+      ]
+    },
+    "binary_sst2": {
+      "n": 4,
+      "clusters": 4,
+      "seed": 42,
+      "repeats": 500,
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci95": [
+        -0.75,
+        0.75
+      ],
+      "macro_f1_delta_ci95": [
+        -0.42857142857142855,
+        0.5
+      ]
+    },
+    "three_class_roberta": {
+      "n": 4,
+      "clusters": 4,
+      "seed": 42,
+      "repeats": 500,
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci95": [
+        0.0,
+        0.0
+      ],
+      "macro_f1_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

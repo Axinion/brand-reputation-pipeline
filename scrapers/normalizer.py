@@ -1,4 +1,5 @@
 """Unicode preserving normalization; validation records rejection reasons upstream."""
+
 import html
 import re
 import unicodedata
@@ -39,8 +40,16 @@ def clean_text(text):
 
 
 def is_useful(text, min_length=3):
-    return len(clean_text(text)) >= min_length and clean_text(text).lower().strip("[] ") not in {"deleted", "removed", "edit"}
+    return len(clean_text(text)) >= min_length and clean_text(text).lower().strip("[] ") not in {
+        "deleted",
+        "removed",
+        "edit",
+    }
 
 
 def normalize_mentions(mentions):
-    return [dict(m, normalized_text=clean_text(m.get("text"))) for m in mentions if is_useful(m.get("text"))]
+    return [
+        dict(m, normalized_text=clean_text(m.get("text")))
+        for m in mentions
+        if is_useful(m.get("text"))
+    ]

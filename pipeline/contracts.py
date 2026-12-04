@@ -1,10 +1,12 @@
 """Private data and public report contracts."""
+
 import hashlib
 import json
 from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
 from scrapers.normalizer import NORMALIZATION_VERSION, clean_text, is_useful
 
 LABELS = ("NEGATIVE", "NEUTRAL", "POSITIVE")
@@ -15,7 +17,9 @@ def now_utc():
 
 
 def stable_id(*parts):
-    return hashlib.sha256(json.dumps(parts, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    return hashlib.sha256(
+        json.dumps(parts, ensure_ascii=False, separators=(",", ":")).encode()
+    ).hexdigest()
 
 
 def utc(value):
@@ -60,7 +64,9 @@ class Mention(BaseModel):
     def validate_record(self):
         if not is_useful(self.text):
             raise ValueError("empty_deleted_or_spam")
-        if self.rating is not None and (self.source != "app_review" or self.source_detail not in {"google_play", "app_store"}):
+        if self.rating is not None and (
+            self.source != "app_review" or self.source_detail not in {"google_play", "app_store"}
+        ):
             raise ValueError("rating_requires_review_source")
         if self.source == "fixture" and not self.synthetic:
             raise ValueError("fixture_requires_synthetic_flag")
@@ -68,7 +74,9 @@ class Mention(BaseModel):
 
     @property
     def id(self):
-        return stable_id("mention-v2", self.brand.casefold(), self.source, self.source_detail, self.native_id)
+        return stable_id(
+            "mention-v2", self.brand.casefold(), self.source, self.source_detail, self.native_id
+        )
 
     @property
     def normalized_text(self):
@@ -93,9 +101,14 @@ class Prediction(BaseModel):
     @model_validator(mode="after")
     def valid_probabilities(self):
         import math
+
         if self.probabilities:
             p = self.probabilities
-            if set(p) != set(LABELS) or any(not math.isfinite(x) or not 0 <= x <= 1 for x in p.values()) or abs(sum(p.values()) - 1) > 1e-5:
+            if (
+                set(p) != set(LABELS)
+                or any(not math.isfinite(x) or not 0 <= x <= 1 for x in p.values())
+                or abs(sum(p.values()) - 1) > 1e-5
+            ):
                 raise ValueError("invalid_probabilities")
             if self.label in LABELS and self.label != max(p, key=p.get):
                 raise ValueError("label_probability_mismatch")
@@ -139,6 +152,10 @@ class ReportSummary(BaseModel):
     source_status: dict[str, dict] = Field(default_factory=dict)
     freshness: dict[str, str | None] = Field(default_factory=dict)
     evidence_ids: list[str] = Field(default_factory=list)
+    daily: list[dict] = Field(default_factory=list)
+    aspects: dict = Field(default_factory=dict)
+    alerts: list[dict] = Field(default_factory=list)
+    monitoring: dict = Field(default_factory=dict)
     narrative_mode: str = "deterministic"
     narrative_reason: str = "external narrative disabled"
     limitations: list[str] = Field(default_factory=list)

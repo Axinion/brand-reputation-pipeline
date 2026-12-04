@@ -1,0 +1,30 @@
+{
+  "/health/live": {
+    "status": 200,
+    "request_id_present": true,
+    "server_timing": "app;dur=2.207"
+  },
+  "/health/ready": {
+    "status": 200,
+    "request_id_present": true,
+    "server_timing": "app;dur=2.491"
+  },
+  "/v1/summary": {
+    "status": 200,
+    "request_id_present": true,
+    "server_timing": "app;dur=1.260"
+  },
+  "/status": {
+    "status": 200,
+    "request_id_present": true,
+    "server_timing": "app;dur=1.310"
+  },
+  "/report": {
+    "status": 200,
+    "request_id_present": true,
+    "server_timing": "app;dur=0.697"
+  },
+  "POST /run": {
+    "status": 404
+  }
+}

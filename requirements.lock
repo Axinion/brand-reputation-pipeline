@@ -16,7 +16,7 @@ click==8.5.1
     # via uvicorn
 fastapi==0.165.1
     # via brand-reputation-pipeline (pyproject.toml)
-filelock==3.32.7
+filelock==4.3.2
     # via brand-reputation-pipeline (pyproject.toml)
 h11==0.16.0
     # via uvicorn

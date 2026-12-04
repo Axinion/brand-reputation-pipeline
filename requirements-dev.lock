@@ -32,7 +32,7 @@ detect-secrets==1.5.0
     # via brand-reputation-pipeline (pyproject.toml)
 fastapi==0.165.1
     # via brand-reputation-pipeline (pyproject.toml)
-filelock==3.32.7
+filelock==4.3.2
     # via
     #   brand-reputation-pipeline (pyproject.toml)
     #   cachecontrol

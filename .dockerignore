@@ -1,0 +1,11 @@
+.git
+.env*
+.venv*
+runtime
+outputs
+data
+nlp/manual_labels.csv
+docs
+__pycache__
+.pytest_cache
+.coverage

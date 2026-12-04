@@ -1,4 +1,5 @@
 """Validated configuration. Explicit environment values override defaults; no implicit .env loading."""
+
 import os
 from pathlib import Path
 from typing import Literal
@@ -24,7 +25,7 @@ class Settings(BaseModel):
     threshold: float = Field(default=0.0, ge=0, le=1)
     device: Literal["cpu", "mps", "cuda"] = "cpu"
     model_id: str = "cardiffnlp/twitter-roberta-base-sentiment-latest"
-    model_revision: str = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7"
+    model_revision: str = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7"  # pragma: allowlist secret -- public model commit
     enabled_sources: tuple[str, ...] = ()
     data_rights_confirmed: bool = False
     alerts_enabled: bool = False
@@ -65,7 +66,11 @@ class Settings(BaseModel):
             key = aliases.get(name, name.upper())
             if key in os.environ:
                 value = os.environ[key]
-                values[name] = tuple(x.strip() for x in value.split(",") if x.strip()) if name in {"keywords", "enabled_sources"} else value
+                values[name] = (
+                    tuple(x.strip() for x in value.split(",") if x.strip())
+                    if name in {"keywords", "enabled_sources"}
+                    else value
+                )
         if "brand" in values and "keywords" not in values:
             values["keywords"] = (values["brand"],)
         values.update(overrides)
@@ -75,7 +80,9 @@ class Settings(BaseModel):
 # Compatibility constants. Source credentials are only read by the source adapter.
 BRAND_NAME = os.getenv("BRAND_NAME", "Netflix")
 BRAND_KEYWORDS = [BRAND_NAME]
-REDDIT_SUBREDDITS = ["netflix", "television", "movies", "cordcutters"] if BRAND_NAME == "Netflix" else []
+REDDIT_SUBREDDITS = (
+    ["netflix", "television", "movies", "cordcutters"] if BRAND_NAME == "Netflix" else []
+)
 GOOGLE_PLAY_APP_ID = "com.netflix.mediaclient" if BRAND_NAME == "Netflix" else ""
 APP_STORE_APP_ID = "363590051" if BRAND_NAME == "Netflix" else ""
 APP_STORE_APP_NAME = "netflix" if BRAND_NAME == "Netflix" else ""

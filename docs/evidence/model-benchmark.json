@@ -1,0 +1,90 @@
+{
+  "execution_date": "2026-12-04T06:11:54.079380+00:00",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.11.11",
+  "device": "cpu",
+  "torch_threads": 2,
+  "concurrency": 1,
+  "warmup": 1,
+  "repeats": 3,
+  "input_size": 24,
+  "max_tokens": 256,
+  "input_provenance": "24 repeats of three original synthetic strings, latency only",
+  "models": {
+    "cardiffnlp/twitter-roberta-base-sentiment-latest": {
+      "revision": "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7",
+      "version": "cardiffnlp/twitter-roberta-base-sentiment-latest@3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7:tokens=256:preprocess=v2",
+      "load_seconds_cached_weights": 2.062177874991903,
+      "parameters": 124647939,
+      "parameter_bytes": 498591756,
+      "process_cumulative_peak_rss_bytes": 668352512,
+      "batches": {
+        "1": {
+          "seconds": [
+            0.4228029169898946,
+            0.4547132079896983,
+            0.46877387500717305
+          ],
+          "median_seconds": 0.4547132079896983,
+          "items_per_second": 52.78052094880809
+        },
+        "8": {
+          "seconds": [
+            0.08483033400261775,
+            0.08397212499403395,
+            0.0843662089901045
+          ],
+          "median_seconds": 0.0843662089901045,
+          "items_per_second": 284.4740837272303
+        },
+        "16": {
+          "seconds": [
+            0.07351183399441652,
+            0.07267395799863152,
+            0.07197325001470745
+          ],
+          "median_seconds": 0.07267395799863152,
+          "items_per_second": 330.242093054185
+        }
+      }
+    },
+    "distilbert/distilbert-base-uncased-finetuned-sst-2-english": {
+      "revision": "714eb0fa89d2f80546fda750413ed43d93601a13",
+      "version": "distilbert/distilbert-base-uncased-finetuned-sst-2-english@714eb0fa89d2f80546fda750413ed43d93601a13:tokens=256:preprocess=v2",
+      "load_seconds_cached_weights": 0.043125249998411164,
+      "parameters": 66955010,
+      "parameter_bytes": 267820040,
+      "process_cumulative_peak_rss_bytes": 844562432,
+      "batches": {
+        "1": {
+          "seconds": [
+            0.26183433301048353,
+            0.4204107919940725,
+            0.2029648749739863
+          ],
+          "median_seconds": 0.26183433301048353,
+          "items_per_second": 91.66101222882436
+        },
+        "8": {
+          "seconds": [
+            0.043917000002693385,
+            0.04379266599426046,
+            0.043210834002820775
+          ],
+          "median_seconds": 0.04379266599426046,
+          "items_per_second": 548.0369704631703
+        },
+        "16": {
+          "seconds": [
+            0.03794791700784117,
+            0.03837033300078474,
+            0.03861245801090263
+          ],
+          "median_seconds": 0.03837033300078474,
+          "items_per_second": 625.4832346518639
+        }
+      }
+    }
+  },
+  "memory_limit": "RSS is process cumulative high water mark; models coexist, so this is NOT isolated per-model RSS. Parameter bytes permit a comparable size measure. Cached loading excludes initial download."
+}
