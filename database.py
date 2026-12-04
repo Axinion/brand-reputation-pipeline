@@ -102,7 +102,7 @@ def store_mention(db, mention: Mention):
 
 def store_predictions(db, predictions, fingerprints, run_id, aspects=()):
     for p in predictions:
-        db.execute("INSERT INTO predictions_v2 VALUES(?,?,?,?,?,?,?) ON CONFLICT(mention_id,model_version) DO UPDATE SET input_fingerprint=excluded.input_fingerprint,label=excluded.label,payload=excluded.payload,run_id=excluded.run_id", (p.mention_id, p.model_version, fingerprints[p.mention_id], p.label, p.model_dump_json(), run_id))
+        db.execute("INSERT INTO predictions_v2 VALUES(?,?,?,?,?,?) ON CONFLICT(mention_id,model_version) DO UPDATE SET input_fingerprint=excluded.input_fingerprint,label=excluded.label,payload=excluded.payload,run_id=excluded.run_id", (p.mention_id, p.model_version, fingerprints[p.mention_id], p.label, p.model_dump_json(), run_id))
         db.execute("DELETE FROM aspects_v2 WHERE mention_id=? AND model_version=?", (p.mention_id,p.model_version))
     for a in aspects:
         db.execute("INSERT INTO aspects_v2 VALUES(?,?,?,?,?,?,?)", a)

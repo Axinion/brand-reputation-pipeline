@@ -24,7 +24,7 @@ class Settings(BaseModel):
     threshold: float = Field(default=0.0, ge=0, le=1)
     device: Literal["cpu", "mps", "cuda"] = "cpu"
     model_id: str = "cardiffnlp/twitter-roberta-base-sentiment-latest"
-    model_revision: str = ""
+    model_revision: str = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7"
     enabled_sources: tuple[str, ...] = ()
     data_rights_confirmed: bool = False
     alerts_enabled: bool = False

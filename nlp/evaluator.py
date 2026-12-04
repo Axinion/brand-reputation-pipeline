@@ -1,465 +1,179 @@
+"""Frozen evaluation, full-population coverage and explicit undefined metrics."""
 import json
-import sys
-import warnings
+import math
+import random
 from collections import Counter
-from datetime import datetime, timezone
 from pathlib import Path
 
-# Allow imports from project root regardless of where the script is invoked from
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-import pandas as pd
-import sqlite_utils
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from pipeline.contracts import LABELS, stable_id
 
 
-warnings.filterwarnings("ignore")
-
-
-LABEL_ORDER = ["POSITIVE", "NEGATIVE", "NEUTRAL"]
-
-
-def _map_stars_to_label(stars):
-    try:
-        s = int(stars)
-    except Exception:
+def _map_stars_to_label(stars, source='app_review', source_detail='google_play'):
+    if source != 'app_review' or source_detail not in {'google_play','app_store'} or isinstance(stars,bool):
         return None
-    if s <= 2:
-        return "NEGATIVE"
-    if s == 3:
-        return "NEUTRAL"
-    return "POSITIVE"
+    try:
+        s = float(stars)
+    except (ValueError,TypeError):
+        return None
+    if not s.is_integer() or not 1 <= s <= 5:
+        return None
+    return 'NEGATIVE' if s<=2 else 'NEUTRAL' if s==3 else 'POSITIVE'
 
 
-def load_ground_truth(db_path, brand_name):
-    """
-    Load Google Play reviews with both star rating (ground truth)
-    and distilBERT prediction (model output) for evaluation.
-    """
-    db = sqlite_utils.Database(db_path)
+def ratio(a,b):
+    return a/b if b else None
 
-    rows = list(
-        db.execute(
-            '''
-        SELECT
-            sm.mention_id,
-            sm.sentiment       AS predicted_label,
-            sm.confidence,
-            rm.score           AS star_rating,
-            sm.original_text   AS text
-        FROM scored_mentions sm
-        JOIN raw_mentions rm
-          ON sm.mention_id = rm.id
-        WHERE rm.source_detail = "google_play"
-        AND   sm.aspect        = "overall"
-        AND   rm.score         IS NOT NULL
-        AND   rm.brand         = ?
-    ''',
-            [brand_name],
-        ).fetchall()
-    )
 
-    print(f"Ground truth records found: {len(rows)}")
+def compute_metrics(rows):
+    if hasattr(rows,'to_dict'):
+        rows = rows.to_dict('records')
+    rows = list(rows)
+    if any(r['true_label'] not in LABELS or r.get('predicted_label') not in (*LABELS,'ABSTAIN','ERROR',None) for r in rows):
+        raise ValueError('invalid evaluation labels')
+    n = len(rows)
+    accepted = [r for r in rows if r.get('predicted_label') in LABELS]
+    correct = sum(r['true_label']==r.get('predicted_label') for r in rows)
+    per_class = {}
+    for label in LABELS:
+        tp=sum(r['true_label']==r.get('predicted_label')==label for r in rows)
+        support=sum(r['true_label']==label for r in rows)
+        predicted=sum(r.get('predicted_label')==label for r in rows)
+        per_class[label]={'precision':ratio(tp,predicted),'recall':ratio(tp,support),'f1':ratio(2*tp,support+predicted),'support':support}
+    f1=[v['f1'] for v in per_class.values() if v['f1'] is not None]
+    recall=[v['recall'] for v in per_class.values() if v['recall'] is not None]
+    return {'n':n,'accuracy':ratio(correct,n),'accepted_accuracy':ratio(correct,len(accepted)), 'macro_f1':sum(f1)/len(f1) if f1 else None,'weighted_f1':sum((v['f1'] or 0)*v['support'] for v in per_class.values())/n if n else None,'balanced_accuracy':sum(recall)/len(recall) if recall else None,'coverage':ratio(len(accepted),n),'abstention_rate':ratio(sum(r.get('predicted_label')=='ABSTAIN' for r in rows),n),'missing':sum(r.get('predicted_label') is None for r in rows),'failed':sum(r.get('predicted_label')=='ERROR' for r in rows),'per_class':per_class,'labels':list(LABELS),'prediction_columns':[*LABELS,'ABSTAIN','ERROR','MISSING'],'confusion_matrix':[[sum(r['true_label']==t and (r.get('predicted_label') or 'MISSING')==p for r in rows) for p in (*LABELS,'ABSTAIN','ERROR','MISSING')] for t in LABELS]}
 
-    records = []
+
+def calibration(rows,bins=10):
+    if bins<1:
+        raise ValueError('bins must be positive')
+    eligible=[r for r in rows if r.get('probabilities')]
+    if not eligible:
+        return {'n':0,'ece':None,'brier':None,'reliability':[],'risk_coverage':[]}
+    for r in eligible:
+        p=r['probabilities']
+        if set(p)!=set(LABELS) or any(not math.isfinite(v) or not 0<=v<=1 for v in p.values()) or abs(sum(p.values())-1)>1e-5:
+            raise ValueError('invalid calibration probabilities')
+    reliability=[]
+    for b in range(bins):
+        group=[r for r in eligible if min(int(max(r['probabilities'].values())*bins),bins-1)==b]
+        if group:
+            confidence=sum(max(r['probabilities'].values()) for r in group)/len(group)
+            accuracy=sum(max(r['probabilities'],key=r['probabilities'].get)==r['true_label'] for r in group)/len(group)
+            reliability.append({'lower':b/bins,'upper':(b+1)/bins,'n':len(group),'confidence':confidence,'accuracy':accuracy})
+    ordered=sorted(eligible,key=lambda r:max(r['probabilities'].values()),reverse=True)
+    return {'n':len(eligible),'ece':sum(x['n']*abs(x['confidence']-x['accuracy']) for x in reliability)/len(eligible),'brier':sum(sum((r['probabilities'][l]-int(r['true_label']==l))**2 for l in LABELS) for r in eligible)/len(eligible),'reliability':reliability,'risk_coverage':[{'coverage':i/len(ordered),'risk':1-sum(max(r['probabilities'],key=r['probabilities'].get)==r['true_label'] for r in ordered[:i])/i} for i in range(1,len(ordered)+1)]}
+
+
+def validate_splits(rows):
+    seen={}
     for row in rows:
-        mention_id, predicted, confidence, stars, text = row
+        if row.get('split') not in {'train','dev','test'} or row.get('true_label') not in LABELS or not row.get('text'):
+            raise ValueError('invalid frozen dataset')
+        for key in ('cluster_id','native_id'):
+            identity=row.get(key)
+            if not identity:
+                raise ValueError('cluster and native identity required')
+            composite=(key,identity)
+            if composite in seen and seen[composite]!=row['split']:
+                raise ValueError('split leakage')
+            seen[composite]=row['split']
+        fingerprint=stable_id(row['text'].casefold().strip())
+        if ('text',fingerprint) in seen and seen[('text',fingerprint)]!=row['split']:
+            raise ValueError('duplicate text leakage')
+        seen[('text',fingerprint)]=row['split']
+    if not all(any(r['split']==s for r in rows) for s in ('train','dev','test')):
+        raise ValueError('train/dev/test must be nonempty')
 
-        # map star rating to true label
-        stars = int(stars)
-        if stars <= 2:
-            true_label = "NEGATIVE"
-        elif stars == 3:
-            true_label = "NEUTRAL"
+
+def paired_bootstrap(rows_a,rows_b,seed=42,repeats=500):
+    if [r['id'] for r in rows_a]!=[r['id'] for r in rows_b]:
+        raise ValueError('paired IDs differ')
+    if not rows_a:
+        return {'n':0,'accuracy_delta':None,'accuracy_delta_ci95':None,'macro_f1_delta_ci95':None}
+    clusters=sorted(set(r['cluster_id'] for r in rows_a)); rng=random.Random(seed)
+    groups={k:[i for i,r in enumerate(rows_a) if r['cluster_id']==k] for k in clusters}
+    differences=[]; f1=[]
+    for _ in range(repeats):
+        indices=[i for k in rng.choices(clusters,k=len(clusters)) for i in groups[k]]
+        a=compute_metrics([rows_a[i] for i in indices]); b=compute_metrics([rows_b[i] for i in indices])
+        differences.append(a['accuracy']-b['accuracy']); f1.append(a['macro_f1']-b['macro_f1'])
+    def interval(values):
+        values=sorted(values);return [values[int(.025*repeats)],values[min(repeats-1,int(.975*repeats))]]
+    return {'n':len(rows_a),'clusters':len(clusters),'seed':seed,'repeats':repeats,'accuracy_delta':compute_metrics(rows_a)['accuracy']-compute_metrics(rows_b)['accuracy'],'accuracy_delta_ci95':interval(differences),'macro_f1_delta_ci95':interval(f1)}
+
+
+def evaluate(dataset_path,output_dir,transformers=False):
+    import csv
+    import hashlib
+    import platform
+    import time
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from nlp.sentiment_engine import DemoClassifier, get_classifier, infer_mentions
+    from pipeline.contracts import now_utc
+    data=json.loads(Path(dataset_path).read_text())
+    rows=data['records'];validate_splits(rows)
+    train=[r for r in rows if r['split']=='train'];test=[r for r in rows if r['split']=='test'];dev=[r for r in rows if r['split']=='dev']
+    if data.get('synthetic') is not True and any(r.get('synthetic') for r in rows):
+        raise ValueError('synthetic data excluded from live evaluation')
+    majority=Counter(r['true_label'] for r in train).most_common(1)[0][0]
+    if len(set(r['true_label'] for r in train))<2:
+        raise ValueError('supervised baseline requires multiple training classes')
+    candidates={}
+    dev_scores={}
+    for weight in (None,'balanced'):
+        model=make_pipeline(TfidfVectorizer(ngram_range=(1,2)),LogisticRegression(class_weight=weight,random_state=42,max_iter=1000))
+        model.fit([r['text'] for r in train],[r['true_label'] for r in train])
+        probs=model.predict_proba([r['text'] for r in dev]); labels=model.classes_
+        scored=[r|{'predicted_label':labels[max(range(len(p)),key=lambda i:p[i])]} for r,p in zip(dev,probs,strict=True)]
+        dev_scores[str(weight)]=compute_metrics(scored)['macro_f1'];candidates[str(weight)]=model
+    chosen=max(dev_scores,key=dev_scores.get);linear=candidates[chosen]
+    predictions={};costs={}
+    for name in ('train_majority','tfidf_logistic','synthetic_stub') + (('binary_sst2','three_class_roberta') if transformers else ()):
+        start=time.perf_counter()
+        if name=='train_majority':
+            result=[r|{'predicted_label':majority,'probabilities':{l:float(l==majority) for l in LABELS}} for r in test]
+            version='train-majority-v1'
+        elif name=='tfidf_logistic':
+            prob=linear.predict_proba([r['text'] for r in test]); labs=linear.classes_
+            result=[r|{'predicted_label':labs[max(range(len(p)),key=lambda i:p[i])],'probabilities':{l:float(p[list(labs).index(l)]) if l in labs else 0.0 for l in LABELS}} for r,p in zip(test,prob,strict=True)]
+            version='tfidf-logistic-seed42-weight='+chosen
         else:
-            true_label = "POSITIVE"
-
-        records.append(
-            {
-                "mention_id": mention_id,
-                "true_label": true_label,
-                "predicted_label": predicted,
-                "confidence": confidence,
-                "star_rating": stars,
-                "text": text,
-            }
-        )
-
-    df = pd.DataFrame(records)
-    print(f"Label distribution (ground truth):")
-    print(df["true_label"].value_counts().to_string())
-    print(f"\nLabel distribution (predicted):")
-    print(df["predicted_label"].value_counts().to_string())
-
-    return df
-
-
-def compute_metrics(df):
-    """Compute classification metrics against ground truth star ratings."""
-    y_true = df["true_label"].tolist()
-    y_pred = df["predicted_label"].tolist()
-
-    labels = ["POSITIVE", "NEGATIVE", "NEUTRAL"]
-
-    # overall accuracy
-    accuracy = sum(t == p for t, p in zip(y_true, y_pred)) / len(y_true)
-
-    # per-class report
-    report = classification_report(
-        y_true, y_pred,
-        labels=labels,
-        output_dict=True,
-        zero_division=0
-    )
-
-    # formatted string version for printing
-    report_str = classification_report(
-        y_true, y_pred,
-        labels=labels,
-        zero_division=0
-    )
-
-    # confusion matrix
-    cm = confusion_matrix(y_true, y_pred, labels=labels)
-
-    metrics = {
-        "accuracy": round(accuracy, 4),
-        "report": report,
-        "report_str": report_str,
-        "confusion_matrix": cm.tolist(),
-        "labels": labels,
-        "n_samples": len(y_true),
-    }
-
-    print(f"\n{'='*50}")
-    print(f"Overall accuracy: {accuracy:.1%}")
-    print(f"\nClassification report:")
-    print(report_str)
-
-    print(f"Confusion matrix (rows=true, cols=predicted):")
-    print(f"{'':12}", end="")
-    for l in labels:
-        print(f"{l:>10}", end="")
-    print()
-    for i, row_label in enumerate(labels):
-        print(f"{row_label:12}", end="")
-        for val in cm[i]:
-            print(f"{val:>10}", end="")
-        print()
-
-    return metrics
-
-
-def evaluate_by_confidence(df):
-    """
-    Show how model accuracy varies by prediction confidence.
-    Higher confidence should mean higher accuracy.
-    """
-    df = df.copy()
-    df["correct"] = df["true_label"] == df["predicted_label"]
-
-    bins = {
-        "low    (< 0.75)": df[df["confidence"] < 0.75],
-        "medium (0.75-0.90)": df[(df["confidence"] >= 0.75) & (df["confidence"] < 0.90)],
-        "high   (> 0.90)": df[df["confidence"] >= 0.90],
-    }
-
-    print(f"\nAccuracy by confidence band:")
-    print(f"{'Band':25}  {'N':>5}  {'Accuracy':>9}")
-    print("-" * 45)
-
-    results = {}
-    for band_name, subset in bins.items():
-        if len(subset) == 0:
-            print(f"{band_name:25}  {'0':>5}  {'n/a':>9}")
-            continue
-        acc = subset["correct"].mean()
-        print(f"{band_name:25}  {len(subset):>5}  {acc:>9.1%}")
-        results[band_name] = {
-            "n": len(subset),
-            "accuracy": round(float(acc), 4),
-        }
-
-    return results
-
-
-def evaluate_by_source(db_path, brand_name):
-    db = sqlite_utils.Database(db_path)
-    rows = list(
-        db.query(
-            """
-            SELECT
-                rm.source,
-                rm.source_detail,
-                rm.score AS star_rating,
-                sm.sentiment AS predicted_label
-            FROM raw_mentions rm
-            LEFT JOIN scored_mentions sm
-              ON rm.id = sm.mention_id
-             AND sm.aspect = 'overall'
-            WHERE rm.brand = ?
-            """,
-            [brand_name],
-        )
-    )
-
-    grouped = {}
-    for r in rows:
-        src = r["source"] or "unknown"
-        grouped.setdefault(src, []).append(r)
-
-    result = {}
-    for src, items in grouped.items():
-        eval_rows = []
-        for r in items:
-            true_label = _map_stars_to_label(r["star_rating"])
-            pred = r["predicted_label"]
-            if true_label is None or pred is None:
-                continue
-            eval_rows.append((true_label, str(pred).upper()))
-
-        if not eval_rows:
-            result[src] = {"n": 0, "accuracy": None, "note": "No star-rating ground truth"}
-            continue
-
-        y_true = [x[0] for x in eval_rows]
-        y_pred = [x[1] for x in eval_rows]
-        result[src] = {
-            "n": len(eval_rows),
-            "accuracy": float(accuracy_score(y_true, y_pred)),
-            "label_counts": dict(Counter(y_true)),
-        }
-    return result
-
-
-def write_model_card(
-    metrics,
-    conf_analysis,
-    manual_metrics=None,
-    output_path="nlp/model_card.md",
-):
-    """Write a markdown model card with all evaluation results."""
-    from datetime import datetime
-
-    report = metrics["report"]
-    labels = metrics["labels"]
-    acc = metrics["accuracy"]
-    n = metrics["n_samples"]
-
-    lines = [
-        "# Model Card — Brand Sentiment Pipeline",
-        "",
-        f"*Generated: {datetime.now().strftime('%Y-%m-%d')}*",
-        "",
-        "## Model overview",
-        "",
-        "Two-stage sentiment analysis pipeline for brand reputation monitoring:",
-        "",
-        "| Stage | Model | Purpose |",
-        "|-------|-------|---------|",
-        "| 1 — Aspect extraction | PyABSA ATEPC (multilingual) | Extract aspect terms and per-aspect sentiment |",
-        "| 2 — Overall fallback  | distilBERT-SST2             | Overall sentiment for records with no aspects found |",
-        "",
-        "## Evaluation dataset",
-        "",
-        f"- **Source:** Google Play Store reviews (Netflix app)",
-        f"- **Ground truth:** Star ratings mapped to sentiment labels",
-        f"- **Mapping:** 1–2 stars = NEGATIVE, 3 stars = NEUTRAL, 4–5 stars = POSITIVE",
-        f"- **Evaluation set size:** {n} records",
-        "",
-        "## Overall results",
-        "",
-        f"| Metric | Value |",
-        f"|--------|-------|",
-        f"| Overall accuracy | {acc:.1%} |",
-        f"| Evaluation samples | {n} |",
-        "",
-        "## Per-class metrics",
-        "",
-        "| Class | Precision | Recall | F1 | Support |",
-        "|-------|-----------|--------|----|---------|",
-    ]
-
-    for label in labels:
-        if label in report:
-            r = report[label]
-            lines.append(
-                f"| {label} | {r['precision']:.3f} | {r['recall']:.3f} "
-                f"| {r['f1-score']:.3f} | {int(r['support'])} |"
-            )
-
-    lines += [
-        "",
-        "## Confidence analysis",
-        "",
-        "Higher-confidence predictions are more accurate:",
-        "",
-        "| Confidence band | N | Accuracy |",
-        "|----------------|---|----------|",
-    ]
-
-    for band, vals in conf_analysis.items():
-        lines.append(
-            f"| {band.strip()} | {vals['n']} | {vals['accuracy']:.1%} |"
-        )
-
-    if manual_metrics:
-        m_acc = manual_metrics["accuracy"]
-        m_n   = manual_metrics["n_samples"]
-        lines += [
-            "",
-            "## Manual evaluation (Reddit + news)",
-            "",
-            f"- **Labelled by:** human annotator",
-            f"- **Sample size:** {m_n} records",
-            f"- **Overall accuracy:** {m_acc:.1%}",
-            "",
-            "| Source | N | Accuracy |",
-            "|--------|---|----------|",
-        ]
-        for src, vals in manual_metrics.get("by_source", {}).items():
-            lines.append(
-                f"| {src} | {vals['n']} | {vals['accuracy']:.1%} |"
-            )
-        lines.append("")
-        m_report = manual_metrics.get("report", {})
-        lines += [
-            "| Class | Precision | Recall | F1 |",
-            "|-------|-----------|--------|----|",
-        ]
-        for label in ["POSITIVE", "NEGATIVE", "NEUTRAL"]:
-            if label in m_report:
-                r = m_report[label]
-                lines.append(
-                    f"| {label} | {r['precision']:.3f} "
-                    f"| {r['recall']:.3f} | {r['f1-score']:.3f} |"
-                )
-
-    lines += [
-        "",
-        "## Limitations",
-        "",
-        "- PyABSA aspect coverage is 35% — most short/casual texts yield no aspects",
-        "- distilBERT-SST2 only distinguishes positive/negative natively; neutral is inferred from low confidence",
-        "- Evaluation is on app reviews only — Reddit and news accuracy is estimated, not measured",
-        "- Mock Reddit data used during development; real Reddit data will improve coverage",
-        "",
-        "## Usage",
-        "",
-        "```python",
-        "from nlp.sentiment_engine import run_sentiment_pipeline, run_fallback_pipeline",
-        "from config import BRAND_NAME, DB_PATH",
-        "",
-        "run_sentiment_pipeline(db_path=DB_PATH, brand_name=BRAND_NAME)",
-        "run_fallback_pipeline(db_path=DB_PATH, brand_name=BRAND_NAME)",
-        "```",
-    ]
-
-    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(output_path).write_text("\n".join(lines))
-    print(f"\nModel card written to: {output_path}")
-
-
-def evaluate_manual_labels(csv_path="nlp/manual_labels.csv"):
-    """
-    Evaluate model accuracy on manually labelled Reddit + news records.
-    Returns metrics dict for inclusion in model card.
-    """
-    df = pd.read_csv(csv_path)
-
-    missing = df["true_label"].isna().sum()
-    if missing > 0:
-        print(f"WARNING: {missing} rows have no true_label — skipping those")
-        df = df.dropna(subset=["true_label"])
-
-    df["true_label"]      = df["true_label"].str.upper().str.strip()
-    df["predicted_label"] = df["predicted"].str.upper().str.strip()
-
-    labels = ["POSITIVE", "NEGATIVE", "NEUTRAL"]
-    acc    = accuracy_score(df["true_label"], df["predicted_label"])
-    report = classification_report(
-        df["true_label"],
-        df["predicted_label"],
-        labels=labels,
-        output_dict=True,
-        zero_division=0,
-    )
-
-    by_source = {}
-    for source in df["source"].unique():
-        subset = df[df["source"] == source]
-        by_source[source] = {
-            "n":        len(subset),
-            "accuracy": round(
-                accuracy_score(subset["true_label"], subset["predicted_label"]), 4
-            ),
-        }
-
-    print(f"\nManual evaluation — {len(df)} Reddit + news records")
-    print(f"Overall accuracy: {acc:.1%}")
-    print()
-    print(classification_report(
-        df["true_label"], df["predicted_label"], labels=labels, zero_division=0
-    ))
-    print("By source:")
-    for src, vals in by_source.items():
-        print(f"  {src:10}: {vals['accuracy']:.1%}  (n={vals['n']})")
-
-    return {
-        "accuracy":  round(acc, 4),
-        "n_samples": len(df),
-        "report":    report,
-        "by_source": by_source,
-    }
-
-
-def main():
-    import warnings
-    warnings.filterwarnings("ignore")
-    from pathlib import Path
-    from config import BRAND_NAME, DB_PATH
-
-    print("=" * 60)
-    print(f"Final Model Evaluation | Brand: {BRAND_NAME}")
-    print("=" * 60)
-
-    # automated evaluation — Google Play ground truth
-    print("\n--- Automated evaluation (Google Play star ratings) ---")
-    df = load_ground_truth(DB_PATH, BRAND_NAME)
-    metrics       = compute_metrics(df)
-    conf_analysis = evaluate_by_confidence(df)
-
-    # manual evaluation — Reddit + news
-    manual_metrics = None
-    if Path("nlp/manual_labels.csv").exists():
-        df_manual = pd.read_csv("nlp/manual_labels.csv")
-        if df_manual["true_label"].notna().sum() >= 50:
-            print("\n--- Manual evaluation (Reddit + news) ---")
-            manual_metrics = evaluate_manual_labels()
-            print(f"Manual accuracy: {manual_metrics['accuracy']:.1%}")
-        else:
-            print("\nManual labels not yet complete — skipping")
-    else:
-        print("\nnlp/manual_labels.csv not found — skipping manual eval")
-
-    # write final model card
-    write_model_card(metrics, conf_analysis, manual_metrics)
-
-    # save combined metrics
-    import json
-    all_metrics = {
-        "automated": {
-            "accuracy":         metrics["accuracy"],
-            "n_samples":        metrics["n_samples"],
-            "report":           metrics["report"],
-            "confidence_bands": conf_analysis,
-        },
-        "manual": manual_metrics,
-    }
-    Path("nlp/metrics.json").write_text(json.dumps(all_metrics, indent=2))
-    print("\nFinal metrics saved to nlp/metrics.json")
-    print("Model card updated at nlp/model_card.md")
-
-
-if __name__ == "__main__":
-    main()
+            if name=='synthetic_stub':
+                if data.get('synthetic') is not True:
+                    continue
+                classifier=DemoClassifier()
+            else:
+                registry=json.loads((Path(__file__).resolve().parents[1]/'docs/evidence/model-registry.json').read_text())
+                model_id=next(k for k in registry if ('distilbert' in k)==(name=='binary_sst2'))
+                classifier=get_classifier(model_id,registry[model_id]['revision'])
+            # Historical binary heuristic is preserved as a separately identified baseline.
+            threshold=.75 if name=='binary_sst2' else 0.0
+            pp,_=infer_mentions([{'id':r['id'],'normalized_text':r['text']} for r in test],classifier,threshold=threshold)
+            result=[r|{'predicted_label':p.label,'probabilities':p.probabilities,'truncated':p.truncated} for r,p in zip(test,pp,strict=True)]
+            version=classifier.version
+        costs[name]={'seconds_including_load':time.perf_counter()-start,'version':version};predictions[name]=result
+    metrics={k:compute_metrics(v)|{'calibration':calibration(v),'by_source':{s:compute_metrics([r for r in v if r['source']==s]) for s in sorted(set(r['source'] for r in v))},'by_language':{s:compute_metrics([r for r in v if r.get('language','en')==s]) for s in sorted(set(r.get('language','en') for r in v))},'error_slices':{s:compute_metrics([r for r in v if s in r.get('slices',[])]) for s in ('neutral','mixed','sarcasm','negation','short','long','source_shift','unsupported_language')}} for k,v in predictions.items()}
+    out=Path(output_dir);out.mkdir(parents=True,exist_ok=True)
+    manifest={'dataset_sha256':hashlib.sha256(Path(dataset_path).read_bytes()).hexdigest(),'seed':42,'execution_date':now_utc(),'platform':platform.platform(),'python':platform.python_version(),'synthetic':data.get('synthetic',False),'provenance':data.get('provenance'),'split_ids':{s:[r['id'] for r in rows if r['split']==s] for s in ('train','dev','test')},'development_scores':dev_scores,'selected_weight':chosen,'timing':costs,'threshold':{'three_class':0,'binary':.75,'note':'binary historical setting; no threshold optimized on test'}}
+    output={'manifest':manifest,'metrics':metrics,'paired_comparison':{k:paired_bootstrap(v,predictions['train_majority']) for k,v in predictions.items() if k!='train_majority'}}
+    (out/'metrics.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')
+    # Per-example text stays private in ignored runtime output; public release contains metrics only.
+    (out/'predictions.json').write_text(json.dumps(predictions,indent=2,allow_nan=False)+'\n')
+    with (out/'summary.csv').open('w') as f:
+        writer=csv.writer(f);writer.writerow(['model','n','accuracy','macro_f1','coverage'])
+        for k,v in metrics.items():writer.writerow([k,v['n'],v['accuracy'],v['macro_f1'],v['coverage']])
+    (out/'model-card.md').write_text('# Executed evaluation\n\n'+json.dumps(manifest,indent=2)+'\n\nSee metrics.json for measured results. Synthetic results test implementation only. Legacy labels have unverified provenance. No fine-tuning performed. ABSA evaluation requires human aspect annotations.\n')
+    try:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        fig,ax=plt.subplots();ax.plot([0,1],[0,1],linestyle='--',label='ideal')
+        for k,v in metrics.items():
+            points=v['calibration']['reliability'];ax.plot([x['confidence'] for x in points],[x['accuracy'] for x in points],marker='o',label=k)
+        ax.set(xlabel='Confidence (10 equal-width bins)',ylabel='Accuracy',xlim=(0,1),ylim=(0,1));ax.legend();fig.savefig(out/'reliability.png');plt.close(fig)
+    except ImportError:
+        pass
+    return output
