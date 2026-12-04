@@ -1,0 +1,7 @@
+00:15:55.885 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8839
+See https://www.prefect.io/docs/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+00:16:01.526 | INFO    | Flow run 'ginger-manul' - Beginning flow run 'ginger-manul' for flow 'brand-reputation-pipeline'
+00:16:01.631 | INFO    | Task run 'validated-pipeline-770' - Finished in state Completed()
+00:16:01.892 | INFO    | Flow run 'ginger-manul' - Finished in state Completed()
+PREFECT_SMOKE_OK
+00:16:01.910 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8839

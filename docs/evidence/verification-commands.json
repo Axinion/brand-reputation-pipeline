@@ -10,7 +10,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.03277254200656898,
+    "seconds": 0.03345129199442454,
     "log": "docs/evidence/lint.txt"
   },
   {
@@ -25,7 +25,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.03026979198330082,
+    "seconds": 0.032487583986949176,
     "log": "docs/evidence/format.txt"
   },
   {
@@ -39,7 +39,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.2862547090044245,
+    "seconds": 0.2404685840010643,
     "log": "docs/evidence/typecheck.txt"
   },
   {
@@ -52,7 +52,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.28665841699694283,
+    "seconds": 0.3213349580182694,
     "log": "docs/evidence/dependency-consistency.txt"
   },
   {
@@ -77,7 +77,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 4.306350166996708,
+    "seconds": 4.672638500022003,
     "log": "docs/evidence/tests.txt"
   },
   {
@@ -90,7 +90,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.1368962919805199,
+    "seconds": 0.14543199999025092,
     "log": "docs/evidence/demo.txt"
   },
   {
@@ -103,7 +103,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.13255562499398366,
+    "seconds": 0.1384125420008786,
     "log": "docs/evidence/demo-repeat.txt"
   },
   {
@@ -118,7 +118,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 1.251751083007548,
+    "seconds": 1.353527541999938,
     "log": "docs/evidence/fixture-evaluation.txt"
   }
 ]
