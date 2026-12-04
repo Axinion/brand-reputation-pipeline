@@ -89,7 +89,7 @@ def create_app(settings=None):
             json.dumps(
                 {
                     "request_id": request_id,
-                    "route": request.url.path[:100],
+                    "route": getattr(request.scope.get("route"), "path", "<unmatched>"),
                     "status": response.status_code,
                     "latency_ms": latency,
                 }

@@ -144,6 +144,8 @@ def run(
         events = []
         for i, r in enumerate(raw):
             source = r.get("source", "unknown") if isinstance(r, dict) else "unknown"
+            if not isinstance(source, str):
+                source = "unknown"
             try:
                 m = Mention(**(r | {"brand": settings.brand}))
                 if m.synthetic != (settings.mode == "demo"):
@@ -151,9 +153,21 @@ def run(
                 if m.timestamp >= as_of:
                     raise ValueError("future_or_outside_as_of")
                 valid.append((i, m))
-            except (ValidationError, ValueError, TypeError):
-                events.append((run_id, i, source, "rejected", "invalid_mention_contract", None))
+            except (ValidationError, ValueError, TypeError) as error:
+                if isinstance(error, ValidationError):
+                    detail = error.errors(include_input=False, include_url=False)[0]
+                    field = str(detail["loc"][0]) if detail["loc"] else "record"
+                    field = field if field in Mention.model_fields else "record"
+                    reason = f"{field}:{detail['type']}"
+                else:
+                    reason = (
+                        str(error)
+                        if str(error) in {"synthetic_mode_mismatch", "future_or_outside_as_of"}
+                        else "malformed_record"
+                    )
+                events.append((run_id, i, source, "rejected", reason, None))
                 counts["rejected"] += 1
+                counts["rejected:" + reason] += 1
         stage_start = time.perf_counter()
         # All data/prediction/snapshot mutations succeed or roll back together.
         with database.transaction(settings.db_path) as db:

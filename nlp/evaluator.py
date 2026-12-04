@@ -362,6 +362,11 @@ def evaluate(dataset_path, output_dir, transformers=False):
         "python": platform.python_version(),
         "synthetic": data.get("synthetic", False),
         "provenance": data.get("provenance"),
+        "label_source": data.get(
+            "label_source",
+            "synthetic authorship" if data.get("synthetic") else "unverified legacy manual labels",
+        ),
+        "population": data.get("population"),
         "split_ids": {
             s: [r["id"] for r in rows if r["split"] == s] for s in ("train", "dev", "test")
         },

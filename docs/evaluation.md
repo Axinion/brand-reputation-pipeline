@@ -43,3 +43,17 @@ Source, language and neutral/short/long/negation slices are computed from declar
 | Long repetitive complaint | token truncation and evidence beyond limit |
 
 Prediction-blind annotation export: `python -m evaluation.annotation --input APPROVED.json --output runtime/annotations.csv --per-source 100`. It excludes synthetic records and omits historic model columns. Two annotators should independently label positive/negative/neutral or flag ambiguity, quote exact aspect terms/categories/polarities, and record disagreement/adjudication. Neutral means no evaluative polarity, not uncertainty. Freeze source-stratified, duplicate-grouped train/dev/test before tuning. Do not use LLM labels as gold. Review mixed/sarcastic/negated/long samples explicitly. `aspect_metrics` implements exact casefolded term, category and joint aspect-sentiment set F1 per mention; independent gold remains blocked.
+
+## Fresh review-star experiment (separate weak labels)
+
+`python -m evaluation.prepare_weak --output runtime/evaluation/weak-frozen.json --limit 300` freezes the newest 300 reviews from 7,186 eligible historical Google Play rows, independent of historic scores/predictions. Training/development/test: 180/60/60, grouped by normalized duplicate text. This is a selected recent subset, not full-population accuracy. Ratings are weak labels only and are never passed to classifiers. The local source rights and English declarations remain unverified. Test supports: negative 14, neutral 6, positive 40. Exact frozen hash, split IDs, labels, configuration and paired intervals are in `docs/evidence/weak-review-evaluation.json`; source selection denominators are in `docs/evidence/weak-dataset-population.json`.
+
+| Model | Test N | Accuracy | Macro F1 | Scored coverage |
+| --- | ---: | ---: | ---: | ---: |
+| Train-majority | 60 | 66.67% | 0.2667 | 100% |
+| TF-IDF + logistic | 60 | 78.33% | 0.5218 | 100% |
+| Historical binary neutral heuristic | 60 | 81.67% | 0.6242 | 100% |
+| Corrected binary with abstention | 60 | 80.00% | 0.5501 | 95% |
+| Three-class RoBERTa | 60 | 81.67% | 0.6724 | 100% |
+
+No model was fine-tuned and no test-based threshold optimization followed this run. These results are not comparable to historical 189-example metrics because selection, class balance and protocol differ. Star/text disagreement and six neutral examples severely limit interpretation. Accuracy gain against majority on this particular weak-label subset is not evidence of business impact or broad brand/source generalization. Human-gold threshold/calibration/regression gates remain open. The historical heuristic has no genuine neutral probability calibration and its calibration fields are null. Raw binary and three-class confidence values are not treated as interchangeable certainty measures.

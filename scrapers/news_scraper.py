@@ -91,7 +91,9 @@ def fetch_news(brand, as_of, limit=100, api_key=None, session=None, sleep=time.s
                     "timestamp": a.get("publishedAt"),
                     "url": url,
                     "language": "en",
-                    "provenance": "NewsAPI authorized API; source article rights require owner review",
+                    "provenance": "NewsAPI authorized API; publisher: "
+                    + str((a.get("source") or {}).get("name", "unknown"))
+                    + "; source article rights require owner review",
                     "synthetic": False,
                 }
             )

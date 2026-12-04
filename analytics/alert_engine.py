@@ -46,6 +46,11 @@ def deliver(path, alert, channel, transport=None, dry_run=True, max_attempts=3):
         if row and row["status"] == "sent":
             return "sent"
         if dry_run or transport is None:
+            if row is None:
+                db.execute(
+                    "INSERT INTO deliveries VALUES(?,?,'skipped',0,?,NULL)",
+                    (key, channel, now_utc()),
+                )
             return "skipped"
         if row:
             age = datetime.now(timezone.utc) - datetime.fromisoformat(row["updated_at"])

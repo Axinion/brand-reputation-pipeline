@@ -1,0 +1,13 @@
+{
+  "review_rows": 7186,
+  "eligible": 7186,
+  "excluded_invalid_or_synthetic": 0,
+  "selected": 300,
+  "selection": "newest publication timestamp and native ID; fixed limit before splitting",
+  "limit": 300,
+  "split_sizes": {
+    "train": 180,
+    "dev": 60,
+    "test": 60
+  }
+}

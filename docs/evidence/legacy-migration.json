@@ -1,0 +1,7 @@
+{
+  "backup": "runtime/migration-validation/legacy.db.pre-v2.bak",
+  "accepted": 11537,
+  "rejected": 694,
+  "duplicate": 0,
+  "orphaned_legacy_predictions": 0
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "name": "lint",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "."
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 0.033093915990320966,
+    "log": "docs/evidence/lint.txt"
+  },
+  {
+    "name": "format",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "."
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 0.029935625003417954,
+    "log": "docs/evidence/format.txt"
+  },
+  {
+    "name": "typecheck",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "mypy",
+      "config.py",
+      "pipeline/contracts.py"
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 0.15600024999002926,
+    "log": "docs/evidence/typecheck.txt"
+  },
+  {
+    "name": "dependency-consistency",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "pip",
+      "check"
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 0.28680620799423195,
+    "log": "docs/evidence/dependency-consistency.txt"
+  },
+  {
+    "name": "tests",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "pytest",
+      "--cov=config",
+      "--cov=database",
+      "--cov=pipeline",
+      "--cov=analytics",
+      "--cov=api",
+      "--cov=nlp.evaluator",
+      "--cov=nlp.sentiment_engine",
+      "--cov=scrapers",
+      "--cov=reports.report_generator",
+      "--cov=reports.render_template",
+      "--cov-report=term-missing",
+      "--cov-report=json:runtime/coverage.json",
+      "--cov-report=xml:coverage.xml"
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 4.302008334023412,
+    "log": "docs/evidence/tests.txt"
+  },
+  {
+    "name": "demo",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "pipeline.cli",
+      "demo"
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 0.14136020798468962,
+    "log": "docs/evidence/demo.txt"
+  },
+  {
+    "name": "demo-repeat",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "pipeline.cli",
+      "demo"
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 0.1325444999965839,
+    "log": "docs/evidence/demo-repeat.txt"
+  },
+  {
+    "name": "fixture-evaluation",
+    "argv": [
+      "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline/.venv/bin/python",
+      "-m",
+      "pipeline.cli",
+      "evaluate",
+      "--output",
+      "runtime/evaluation/final-fixture"
+    ],
+    "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
+    "exit_code": 0,
+    "seconds": 1.3750909169903025,
+    "log": "docs/evidence/fixture-evaluation.txt"
+  }
+]

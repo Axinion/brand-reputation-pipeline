@@ -1,5 +1,4 @@
 import json
-import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -105,16 +104,24 @@ def test_model_version_and_changed_text(tmp_path, mention):
 
 
 def test_migration_disposable(tmp_path):
-    src = Path(__file__).resolve().parents[2] / "data/brand_mentions.db"
+    import sqlite3
+
     disposable = tmp_path / "legacy.db"
-    shutil.copyfile(src, disposable)
+    with sqlite3.connect(disposable) as fixture:
+        fixture.executescript(
+            (Path(__file__).resolve().parents[1] / "fixtures/legacy.sql").read_text()
+        )
     result = database.migrate(disposable)
-    assert result["accepted"] > 0 and result["orphaned_legacy_predictions"] >= 0
+    assert (
+        result["accepted"] == 2
+        and result["rejected"] == 1
+        and result["orphaned_legacy_predictions"] == 1
+    )
     assert Path(str(disposable) + ".pre-v2.bak").exists()
     with database.connect(disposable, readonly=True) as db:
         assert db.execute("pragma integrity_check").fetchone()[0] == "ok"
         assert db.execute("pragma foreign_key_check").fetchall() == []
-        assert db.execute("select count(*) from raw_mentions").fetchone()[0] == 12231
+        assert db.execute("select count(*) from raw_mentions").fetchone()[0] == 3
         assert db.execute("select count(*) from snapshots").fetchone()[0] == 0
         assert db.execute("select count(*) from predictions_v2").fetchone()[0] == 0
 

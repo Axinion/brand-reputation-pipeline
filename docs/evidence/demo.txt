@@ -1,0 +1,110 @@
+{
+  "schema_version": 2,
+  "brand": "Netflix",
+  "run_id": "279c0695-a198-406c-bb42-3e3000106a72",
+  "status": "complete",
+  "mode": "demo",
+  "as_of": "2026-12-03T00:00:00+00:00",
+  "generated_at": "2026-12-04T06:28:41.316373+00:00",
+  "period_start": "2026-11-26T00:00:00+00:00",
+  "previous_start": "2026-11-19T00:00:00+00:00",
+  "model_version": "5b70379e1c67e7ca8fd8f54b1be237bbc879ae79f734faeadb654eb9379dc7b9",
+  "current": {
+    "eligible": 12,
+    "predicted": 12,
+    "scored": 12,
+    "abstained": 0,
+    "failed": 0,
+    "missing": 0,
+    "counts": {
+      "NEGATIVE": 4,
+      "NEUTRAL": 4,
+      "POSITIVE": 4
+    },
+    "coverage": 1.0,
+    "positive_rate": 0.3333333333333333,
+    "negative_rate": 0.3333333333333333,
+    "sentiment": 0.0,
+    "health_index": 50.0,
+    "by_source": {
+      "fixture": 12
+    }
+  },
+  "previous": {
+    "eligible": 0,
+    "predicted": 0,
+    "scored": 0,
+    "abstained": 0,
+    "failed": 0,
+    "missing": 0,
+    "counts": {
+      "NEGATIVE": 0,
+      "NEUTRAL": 0,
+      "POSITIVE": 0
+    },
+    "coverage": null,
+    "positive_rate": null,
+    "negative_rate": null,
+    "sentiment": null,
+    "health_index": null,
+    "by_source": {}
+  },
+  "health_change": null,
+  "source_status": {
+    "fixture": {
+      "status": "complete",
+      "ingested": 12,
+      "synthetic": true
+    }
+  },
+  "freshness": {
+    "fixture": "2026-12-02T12:00:00+00:00"
+  },
+  "evidence_ids": [
+    "77836bb3b77dde706cfdcc90bfc2e635afc143c4ba25dbe4bd447e58ed448768",
+    "3d21e9f77e17f1a8ed175078384f405293c39d98ebd80aa07b193c2b898558e2",
+    "7277c1383c1a9e66e7d9d2b26d1ee19743632a84f18dae1076cc7036f11441b5",
+    "33d9119b59af3709d4dc5b04d2eccaca3b65c2a3ad529b2feb147665a77bb9bb",
+    "c095dcc625087048e12bdcca75d64ffb61f4b87e4d7ce51815197350a77ba4c1",
+    "e832fa5e71f6cc7227e09e2181ae89314d4d09c83e3533488e02f187b27367bc",
+    "8a6f13da238da5462c03d8abfff43ac3b76233c5c9f5dbbc177a5f4fb4fb2c3b",
+    "9a8e5d78f7e66100c2af7933984e09ed947ae5434112e56642f2bbf55b1367c8",
+    "9adc345ab37f610236a1b5e619c663dd4ad023b169b488091de0906f70cd30c6",
+    "d78f005f0952b8d4d52c8bc7877bc8ac8684c2959dac393f21faedaae7ac5469",
+    "f084823c54551212976e70b2924bf92a4fbff7901b7b221b8e072ca2049dab9c",
+    "5a36c4541fb16c84c3bffc1812538dc59255411e0063ccee93dec69822a5b829"
+  ],
+  "daily": [
+    {
+      "date": "2026-12-01",
+      "aspect": "overall",
+      "count": 6,
+      "score": 0.0,
+      "health_index": 50.0
+    },
+    {
+      "date": "2026-12-02",
+      "aspect": "overall",
+      "count": 6,
+      "score": 0.0,
+      "health_index": 50.0
+    }
+  ],
+  "aspects": {},
+  "alerts": [],
+  "monitoring": {
+    "label_distribution_total_variation": 0.0,
+    "source_distribution_total_variation": 0.0,
+    "model_version_changed": false,
+    "note": "Descriptive monitoring only; labeled outcomes are required to infer model degradation."
+  },
+  "narrative_mode": "deterministic",
+  "narrative_reason": "external narrative disabled",
+  "limitations": [
+    "Synthetic fixture output; no ML quality claim.",
+    "Health index = 50 × (1 + mean signed overall label), minimum 3 scored mentions; heuristic, not validated KPI.",
+    "Missing days remain gaps. ABSA is separate and unavailable unless a validated extractor is supplied.",
+    "No external alerts or LLM narrative were sent."
+  ]
+}
+{"run_id": "279c0695-a198-406c-bb42-3e3000106a72", "stage": "complete", "status": "complete", "counts": {"ingested": 12, "duplicate": 12, "inference_eligible": 0, "inference_failed": 0, "inference_abstained": 0}, "duration_seconds": 0.020606417005183175}
