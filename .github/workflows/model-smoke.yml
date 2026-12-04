@@ -40,6 +40,7 @@ jobs:
         with:
           name: cpu-model-smoke
           path: |
+            runtime/smoke/synthetic-calibration.json
             runtime/smoke/model-smoke.json
             runtime/smoke/overall/metrics.json
             runtime/smoke/overall/summary.csv

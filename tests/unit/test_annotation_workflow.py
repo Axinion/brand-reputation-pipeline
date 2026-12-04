@@ -120,3 +120,91 @@ def test_text_tampering_and_incomplete_rows_rejected(tmp_path):
         writer.writerows(rows)
     with pytest.raises(ValueError, match="changed"):
         read_annotations(packet / "annotator-a.csv", records)
+
+
+def test_unresolvable_ambiguity_is_excluded_without_making_up_gold(tmp_path):
+    packet = tmp_path / "packet"
+    create_packet(dataset(tmp_path), packet, synthetic_demo=True, seed=7)
+    fill(packet / "annotator-a.csv", "TEST A")
+    fill(packet / "annotator-b.csv", "TEST B", disagree=True)
+    compare(packet, packet / "annotator-a.csv", packet / "annotator-b.csv", tmp_path / "review")
+    path = tmp_path / "review/adjudication.csv"
+    rows = fill(path, "TEST ADJUDICATOR")
+    excluded_id = rows[0]["id"]
+    rows[0].update(
+        decision="EXCLUDE",
+        overall_label="",
+        ambiguous="YES",
+        notes="Synthetic fixture: ambiguity cannot be resolved",
+    )
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    result = freeze(
+        packet, packet / "annotator-a.csv", packet / "annotator-b.csv", tmp_path / "gold.json", path
+    )
+    assert result["excluded_examples"] == 1 and result["records"] == 9
+    output = json.loads((tmp_path / "gold.json").read_text())
+    assert excluded_id not in {r["id"] for r in output["records"]}
+    assert output["provenance"]["split_seed"] == 7
+    with pytest.raises(ValueError, match="frozen"):
+        freeze(
+            packet,
+            packet / "annotator-a.csv",
+            packet / "annotator-b.csv",
+            tmp_path / "other.json",
+            path,
+            seed=42,
+        )
+
+
+def test_approved_input_binding_and_annotation_spans(tmp_path):
+    import hashlib
+
+    source = dataset(tmp_path)
+    data = json.loads(source.read_text())
+    for row in data["records"]:
+        row["synthetic"] = False
+    source.write_text(json.dumps(data))
+    entry = dict(
+        source="approved_export",
+        status="approved",
+        access_method="SYNTHETIC TEST APPROVAL",
+        terms_url="https://example.com/test",
+        allowed_uses=["annotate"],
+        reviewed_by="TEST ONLY",
+        reviewed_at="2026-01-01T00:00:00Z",
+        expires_at="2099-01-01T00:00:00Z",
+        evidence_reference="Test only; not a real permission",
+        retention_days=7,
+        dataset_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+    )
+    policy = tmp_path / "policy.json"
+    policy.write_text(json.dumps(dict(schema_version=1, sources=[entry])))
+    packet = tmp_path / "packet"
+    create_packet(source, packet, policy)
+    raw = json.loads((packet / "frozen-input.json").read_text())
+    records = {r["id"]: r for r in raw["records"]}
+    path = packet / "annotator-a.csv"
+    rows = fill(path, "TEST A")
+    rows[0]["aspect_spans_json"] = json.dumps(
+        [dict(start=0, end=1, category="quality", label="POSITIVE")]
+    )
+    rows[0]["error_slices_json"] = '["short"]'
+
+    def write():
+        with path.open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
+
+    write()
+    parsed = read_annotations(path, records)
+    assert parsed[rows[0]["id"]]["slices"] == ["short"]
+    rows[0]["aspect_spans_json"] = json.dumps(
+        [dict(start=0, end=99999, category="quality", label="POSITIVE")]
+    )
+    write()
+    with pytest.raises(ValueError, match="span"):
+        read_annotations(path, records)

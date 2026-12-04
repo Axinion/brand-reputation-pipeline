@@ -63,3 +63,31 @@ def test_export_approval_binds_exact_file(tmp_path):
     content.write_text("[1]")
     with pytest.raises(PermissionError):
         permission(path, "approved_export", {"annotate"}, content)
+
+
+def test_invalid_manifests_cannot_authorize_a_source(tmp_path):
+    from pydantic import ValidationError
+
+    from pipeline.permissions import SourcePermission
+
+    base = dict(
+        source="news",
+        status="approved",
+        access_method="test",
+        terms_url="https://example.com/test",
+        allowed_uses=["infer"],
+    )
+    with pytest.raises(ValidationError):
+        SourcePermission(**base)
+    with pytest.raises(ValidationError):
+        SourcePermission(**(base | {"terms_url": "http://example.com"}))
+    p = tmp_path / "unsupported.json"
+    p.write_text(json.dumps({"schema_version": 999, "sources": []}))
+    with pytest.raises(ValueError):
+        audit(p)
+    entry = base | dict(status="pending")
+    p.write_text(json.dumps(dict(schema_version=1, sources=[entry, entry])))
+    with pytest.raises(ValueError, match="duplicate"):
+        permission(p, "news", {"infer"})
+    with pytest.raises(ValueError, match="duplicate"):
+        audit(p)

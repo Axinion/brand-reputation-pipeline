@@ -56,3 +56,54 @@ def test_development_scoring_never_predicts_test_examples(tmp_path, monkeypatch)
     assert result["test_rows_scored"] == 0 and set(seen) == {"dev-0", "dev-1", "dev-2"}
     data = json.loads((tmp_path / "dev.json").read_text())
     assert all(row["split"] == "dev" for row in data["records"])
+
+
+def test_calibration_cli_keeps_synthetic_fits_non_deployable(tmp_path, monkeypatch, capsys):
+    import json
+    import sys
+    from pathlib import Path
+
+    from evaluation.calibration import main
+    from nlp.sentiment_engine import DemoClassifier
+
+    monkeypatch.setattr("nlp.sentiment_engine.get_classifier", lambda *_: DemoClassifier())
+    dataset = Path(__file__).resolve().parents[2] / "evaluation/fixture.json"
+    predictions = tmp_path / "dev.json"
+    fit = tmp_path / "fit.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "calibration",
+            "score-dev",
+            "--dataset",
+            str(dataset),
+            "--output",
+            str(predictions),
+            "--synthetic-demo",
+        ],
+    )
+    main()
+    assert json.loads(capsys.readouterr().out)["test_rows_scored"] == 0
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "calibration",
+            "fit",
+            "--predictions",
+            str(predictions),
+            "--output",
+            str(fit),
+            "--min-coverage",
+            "1",
+            "--min-class-support",
+            "1",
+        ],
+    )
+    main()
+    output = json.loads(fit.read_text())
+    assert (
+        output["synthetic"] is True
+        and output["status"] == "development_fit_only_not_approved_for_deployment"
+    )
