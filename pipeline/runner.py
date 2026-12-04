@@ -1,0 +1,130 @@
+"""Single writer, versioned inference, truthful run metadata, atomic last-good snapshots."""
+import json
+import logging
+import os
+import subprocess
+import tempfile
+import time
+from collections import Counter
+from contextlib import closing
+from pathlib import Path
+from uuid import uuid4
+
+from filelock import FileLock, Timeout
+from pydantic import ValidationError
+
+import database
+from pipeline.contracts import Mention, now_utc, stable_id, utc
+from nlp.sentiment_engine import DemoClassifier,get_classifier,infer_mentions
+from reports.report_generator import build_summary
+from reports.render_template import render_summary
+
+logger=logging.getLogger('brand_pipeline')
+
+
+def atomic_write(path,content):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    fd,name=tempfile.mkstemp(dir=path.parent,prefix='.pending-')
+    try:
+        with os.fdopen(fd,'w',encoding='utf-8') as f:
+            f.write(content);f.flush();os.fsync(f.fileno())
+        os.replace(name,path)
+    finally:
+        if os.path.exists(name):os.unlink(name)
+
+
+def code_version():
+    try:
+        return subprocess.check_output(['git','rev-parse','HEAD'],cwd=Path(__file__).resolve().parents[1],stderr=subprocess.DEVNULL,text=True,timeout=5).strip()
+    except (OSError,subprocess.SubprocessError):return 'unknown'
+
+
+def run(settings,as_of='2026-12-03T00:00:00Z',input_path=None,classifier=None,fail_stage=None,rebuild=False):
+    as_of=utc(as_of)
+    settings.db_path.parent.mkdir(parents=True,exist_ok=True)
+    lock=FileLock(str(settings.db_path)+'.writer.lock',timeout=0)
+    try:lock.acquire()
+    except Timeout as exc:raise RuntimeError('writer_busy') from exc
+    run_id=str(uuid4());start=time.perf_counter();counts=Counter();source_status={};stage_durations={}
+    try:
+        database.init_db(settings.db_path)
+        # Model initialization happens before holding a write transaction.
+        backend=classifier or (DemoClassifier() if settings.mode=='demo' else get_classifier(settings.model_id,settings.model_revision,settings.device,settings.max_tokens))
+        version=stable_id(backend.version,settings.threshold,'taxonomy-v1')
+        if settings.mode=='live' and isinstance(backend,DemoClassifier):raise ValueError('synthetic model prohibited in live mode')
+        config_hash=stable_id(settings.model_dump(mode='json'))
+        with database.transaction(settings.db_path) as db:
+            # OS lock acquisition establishes there is no other active writer. Interrupted runs are abandoned.
+            db.execute("UPDATE runs SET status='failed',ended_at=?,error_code='interrupted_writer' WHERE status='running'",(now_utc(),))
+            db.execute("INSERT INTO runs(id,brand,started_at,status,mode,model_version,config_hash,code_version) VALUES(?,?,?,'running',?,?,?,?)",(run_id,settings.brand.casefold(),now_utc(),settings.mode,version,config_hash,code_version()))
+        raw=[]
+        if settings.mode=='demo':
+            raw=json.loads((Path(__file__).parent/'fixtures/demo.json').read_text());source_status['fixture']={'status':'complete','ingested':len(raw),'synthetic':True}
+        elif input_path:
+            if not settings.data_rights_confirmed:raise ValueError('approved import requires DATA_RIGHTS_CONFIRMED=true')
+            raw=json.loads(Path(input_path).read_text());source_status['approved_import']={'status':'complete','ingested':len(raw)}
+        elif 'news' in settings.enabled_sources:
+            from scrapers.news_scraper import fetch_news
+            result=fetch_news(settings.brand,as_of,settings.source_limit)
+            raw=result.records;source_status['news']={'status':result.status,'error_code':result.error_code,'ingested':len(raw),'limited':result.limited,'pages':result.pages}
+        else:
+            source_status['news']={'status':'disabled','error_code':'source_not_enabled','ingested':0}
+        if not isinstance(raw,list):raise ValueError('input must be a list')
+        stage_durations['ingestion']=time.perf_counter()-start
+        counts['ingested']=len(raw)
+        valid=[];events=[]
+        for i,r in enumerate(raw):
+            source=r.get('source','unknown') if isinstance(r,dict) else 'unknown'
+            try:
+                m=Mention(**(r|{'brand':settings.brand}))
+                if m.synthetic!=(settings.mode=='demo'):raise ValueError('synthetic_mode_mismatch')
+                if m.timestamp>=as_of:raise ValueError('future_or_outside_as_of')
+                valid.append((i,m))
+            except (ValidationError,ValueError,TypeError):
+                events.append((run_id,i,source,'rejected','invalid_mention_contract',None));counts['rejected']+=1
+        stage_start=time.perf_counter()
+        # All data/prediction/snapshot mutations succeed or roll back together.
+        with database.transaction(settings.db_path) as db:
+            for i,m in valid:
+                status=database.store_mention(db,m);counts[status]+=1
+                events.append((run_id,i,m.source,status,None,m.id))
+            db.executemany('INSERT INTO ingestion_events VALUES(?,?,?,?,?,?)',events)
+            if fail_stage=='store':raise RuntimeError('injected_store_failure')
+            stage_durations['validation_storage']=time.perf_counter()-stage_start
+            stage_start=time.perf_counter()
+            candidates=[dict(r) for r in db.execute('''SELECT m.id,m.normalized_text,m.fingerprint FROM mentions_v2 m
+              LEFT JOIN predictions_v2 p ON m.id=p.mention_id AND p.model_version=? AND p.input_fingerprint=m.fingerprint
+              WHERE m.brand=? AND m.synthetic=? AND m.timestamp<? AND (? OR p.mention_id IS NULL OR p.label='ERROR')''',(version,settings.brand.casefold(),int(settings.mode=='demo'),as_of,int(rebuild)))]
+            predictions,aspects=infer_mentions(candidates,backend,settings.batch_size,settings.threshold)
+            counts['inference_eligible']=len(candidates)
+            counts['inference_failed']=sum(p.label=='ERROR' for p in predictions)
+            counts['inference_abstained']=sum(p.label=='ABSTAIN' for p in predictions)
+            database.store_predictions(db,predictions,{r['id']:r['fingerprint'] for r in candidates},run_id,aspects)
+            stage_durations['inference']=time.perf_counter()-stage_start
+            if fail_stage=='model' or candidates and all(p.label=='ERROR' for p in predictions):raise RuntimeError('model_stage_failed')
+            stage_start=time.perf_counter()
+            summary=build_summary(db,settings,run_id,version,as_of,source_status)
+            if not summary.current.eligible:raise RuntimeError('no_eligible_current_data')
+            if fail_stage=='report':raise RuntimeError('injected_report_failure')
+            html=render_summary(summary)
+            db.execute('INSERT INTO snapshots VALUES(?,?,?,?) ON CONFLICT(brand) DO UPDATE SET run_id=excluded.run_id,summary=excluded.summary,html=excluded.html',(settings.brand.casefold(),run_id,summary.model_dump_json(),html))
+            stage_durations['analytics_report']=time.perf_counter()-stage_start
+            metadata={'counts':dict(counts),'source_status':source_status,'stage_seconds':stage_durations,'duration_seconds':time.perf_counter()-start,'report_mode':'deterministic','device':settings.device,'model_checkpoint':backend.version,'db_bytes':settings.db_path.stat().st_size,'alerts':{'status':'skipped'},'snapshot_run_id':run_id}
+            db.execute('UPDATE runs SET status=?,ended_at=?,metadata=? WHERE id=?',(summary.status,now_utc(),json.dumps(metadata),run_id))
+        # DB snapshot is authoritative; export is derived and immutable by run ID.
+        artifact_dir=settings.output_dir/run_id
+        try:
+            atomic_write(artifact_dir/'summary.json',summary.model_dump_json(indent=2)+'\n')
+            atomic_write(artifact_dir/'report.html',html)
+        except OSError:
+            logger.warning(json.dumps({'run_id':run_id,'stage':'export','error_category':'artifact_write_failed'}))
+        logger.info(json.dumps({'run_id':run_id,'stage':'complete','status':summary.status,'counts':dict(counts),'duration_seconds':time.perf_counter()-start}))
+        return summary
+    except Exception as exc:
+        # Exception details may contain source text or credentials. Persist only controlled categories.
+        with database.transaction(settings.db_path) as db:
+            db.execute("UPDATE runs SET status='failed',ended_at=?,error_code='pipeline_stage_failed',metadata=? WHERE id=?",(now_utc(),json.dumps({'counts':dict(counts),'source_status':source_status,'stage_seconds':stage_durations}),run_id))
+        logger.error(json.dumps({'run_id':run_id,'stage':'pipeline','error_category':type(exc).__name__}))
+        raise
+    finally:
+        lock.release()
