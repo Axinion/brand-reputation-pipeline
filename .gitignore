@@ -1,9 +1,22 @@
 .env
+.env.*
+!.env.example
+.venv*/
 venv/
 __pycache__/
-*.pyc
-# data/*.db   ← commented out so demo DB is included for Render
-# Exclude raw scrape JSON (large); brand_mentions.db is tracked
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+runtime/
+data/*.db*
 data/*.json
-outputs/*.txt
+outputs/
+*.lock.tmp
 .DS_Store
