@@ -1,7 +1,6 @@
-"""Regenerate dependency locks from pyproject, recording the official Linux CPU index."""
+"""Regenerate dependency locks from pyproject, using the reviewed official Linux CPU wheel."""
 
 import subprocess
-from pathlib import Path
 
 
 def main():
@@ -16,20 +15,10 @@ def main():
         for extra in extras:
             args += ["--extra", extra]
         if "linux" in name:
-            args += [
-                "--python-platform",
-                "x86_64-unknown-linux-gnu",
-                "--torch-backend",
-                "cpu",
-                "--emit-index-url",
-            ]
+            # A reviewed direct wheel avoids index-discovery ambiguity and pins CPU content.
+            args += ["requirements-linux-cpu.in", "--python-platform", "x86_64-unknown-linux-gnu"]
         subprocess.run(args, check=True)
-        if "linux" in name:
-            p = Path(name)
-            s = p.read_text()
-            index = "--extra-index-url https://download.pytorch.org/whl/cpu\n"
-            if index not in s:
-                p.write_text(index + s)
+
 
 
 if __name__ == "__main__":
