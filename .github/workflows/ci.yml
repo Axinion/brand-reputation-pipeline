@@ -29,7 +29,7 @@ jobs:
       - run: make test
       - run: brand-pipeline demo && brand-pipeline demo && brand-pipeline evaluate
       - name: Secret scan (working tree)
-        run: detect-secrets scan -n --exclude-files '(requirements.*lock|docs/evidence/|docs/history/|docs/samples/|nlp/model_registry.json|data/|outputs/|nlp/manual_labels.csv)'  > /tmp/secrets.json && python -m scripts.check_secret_scan /tmp/secrets.json
+        run: detect-secrets scan -n --exclude-files '(requirements.*lock|docs/evidence/|docs/history/|docs/samples/|nlp/model_registry.json|nlp/aspect_registry.json|pipeline/base_image.json|data/|outputs/|nlp/manual_labels.csv)'  > /tmp/secrets.json && python -m scripts.check_secret_scan /tmp/secrets.json
       - name: Dependency audit
         run: pip-audit -r requirements.lock
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -57,5 +57,30 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8000/v1/summary
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/run)" = "404"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Prepare and build a hash-verified aggregate-only release
+        run: |
+          pip install -r requirements.lock
+          pip install -e . -c requirements.lock
+          mkdir -p runtime/release-source
+          brand-pipeline demo --db runtime/release-source/mentions.db --output runtime/release-source/reports > runtime/release-source/summary.json
+          brand-pipeline prepare-release --summary runtime/release-source/summary.json --destination runtime/release-bundle
+          brand-pipeline verify-release --directory runtime/release-bundle
+          docker build -t brand-reputation:release runtime/release-bundle
+      - name: Verify release image on a read-only filesystem
+        run: |
+          docker run -d --read-only --tmpfs /tmp --name reputation-release -p 127.0.0.1:8001:8000 brand-reputation:release
+          test "$(docker exec reputation-release id -u)" = "10001"
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8001/health/live; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8001/v1/summary
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8001/run)" = "404"
       - if: always()
-        run: docker logs reputation; docker rm -f reputation
+        run: |
+          docker logs reputation || true
+          docker logs reputation-release || true
+          docker rm -f reputation reputation-release || true

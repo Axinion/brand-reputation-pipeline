@@ -56,8 +56,11 @@ def build_summary(db, settings, run_id, model_version, as_of, source_status):
         if start.date().isoformat() <= a["date"] < end.date().isoformat()
     ]
     aspect_rows = db.execute(
-        """SELECT a.mention_id,a.category,a.label FROM aspects_v2 a
-        JOIN mentions_v2 m ON m.id=a.mention_id WHERE m.brand=? AND a.model_version=? AND m.timestamp>=? AND m.timestamp<? AND m.synthetic=?""",
+        """SELECT a.mention_id,a.category,a.label FROM (
+          SELECT mention_id,model_version,category,label FROM aspects_v2
+          UNION ALL SELECT mention_id,model_version,category,label FROM aspect_spans
+            WHERE label IN ('NEGATIVE','NEUTRAL','POSITIVE') AND category NOT IN ('ignore','other')
+        ) a JOIN mentions_v2 m ON m.id=a.mention_id WHERE m.brand=? AND a.model_version=? AND m.timestamp>=? AND m.timestamp<? AND m.synthetic=?""",
         (
             settings.brand.casefold(),
             model_version,

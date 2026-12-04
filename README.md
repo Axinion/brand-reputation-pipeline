@@ -2,7 +2,7 @@
 
 A local-first NLP engineering project for turning timestamped brand mentions into auditable sentiment summaries and a read-only API. Versioned predictions, explicit coverage, transactional SQLite snapshots, keyless reports, and reproducible evaluation make the evidence inspectable.
 
-**Status: release gates remain open.** Local verification is recorded in [the upgrade report](docs/flagship-upgrade-report.md). [Linux CI and Docker smoke checks passed](https://github.com/Axinion/brand-reputation-pipeline/actions/runs/47359108300). Public deployment has not been performed. No production SLA or demonstrated business impact is claimed.
+**Status: release gates remain open.** Local verification is recorded in [the upgrade report](docs/flagship-upgrade-report.md). [Linux CI and Docker smoke checks passed](https://github.com/Axinion/brand-reputation-pipeline/actions/runs/47369365445). Public deployment has not been performed. No production SLA or demonstrated business impact is claimed.
 
 The upgrade lives on `codex/flagship-upgrade`. The commands below check out that branch. See [publication status](docs/publication-status.md) for hosted verification.
 
@@ -54,6 +54,8 @@ For real CPU models install `requirements-worker.lock`. See [evaluation](docs/ev
 
 **Actual exploratory ML result:** after excluding 81 synthetic historical annotations, only 19 legacy news examples remain (11 train / 4 development / 4 test). Train-majority, TF-IDF/logistic and RoBERTa each score 25% accuracy on those four test examples. This is not credible generalization evidence. Full per-class, coverage, calibration and uncertainty results are in [the executed artifact](docs/evidence/legacy-exploratory-evaluation.json). Historical metrics are preserved separately and must not be presented as current results.
 
-Live Reddit/review adapters are disabled pending authorized access and rights review. NewsAPI is opt-in with explicit rights confirmation and credentials; its free developer plan is not a production hosting license. The weekly workflow now publishes synthetic aggregate artifacts, never raw databases. No source data, historical reports or Git history has been deleted.
+[Next-stage readiness work](docs/readiness/stage-report.md) adds evidence-bound permission gates, blinded annotation/adjudication, development-only calibration, verified safetensors aspect extraction and immutable release preparation. Aspect extraction is opt-in and domain accuracy remains unvalidated.
 
-Code license selection belongs to the owner. Existing source content and model weights have separate rights; this repository does not confer those rights.
+Live Reddit/review adapters are disabled pending authorized access and rights review. NewsAPI is opt-in with a valid current owner permission record, explicit rights confirmation and credentials; its free developer plan is not a production hosting license. The weekly workflow now publishes synthetic aggregate artifacts, never raw databases. No source data, historical reports or Git history has been deleted.
+
+The owner has left the code license undecided. See the [source permissions checklist](docs/readiness/source-permissions-checklist.md), [annotation protocol](docs/readiness/annotation-guide.md) and [deployment candidate](docs/readiness/deployment-candidate.md). Existing source content and model weights have separate rights; this repository does not confer those rights.

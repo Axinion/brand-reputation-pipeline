@@ -76,8 +76,12 @@ if __name__ == "__main__":
     p.add_argument("--input", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--per-source", type=int, default=100)
+    p.add_argument("--permissions", required=True)
     a = p.parse_args()
     if a.per_source < 1:
         raise SystemExit("per-source must be positive")
+    from pipeline.permissions import permission
+
+    permission(a.permissions, "approved_export", {"annotate"}, a.input)
     data = json.loads(a.input.read_text())
     print(export_annotations(data["records"], a.output, a.per_source))

@@ -10,7 +10,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.03529825000441633,
+    "seconds": 0.04646420798962936,
     "log": "docs/evidence/lint.txt"
   },
   {
@@ -25,7 +25,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.03362554099294357,
+    "seconds": 0.04004445797181688,
     "log": "docs/evidence/format.txt"
   },
   {
@@ -39,7 +39,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.22381545801181346,
+    "seconds": 0.24168475001351908,
     "log": "docs/evidence/typecheck.txt"
   },
   {
@@ -52,7 +52,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.402410290989792,
+    "seconds": 0.36250441599986516,
     "log": "docs/evidence/dependency-consistency.txt"
   },
   {
@@ -68,6 +68,8 @@
       "--cov=api",
       "--cov=nlp.evaluator",
       "--cov=nlp.sentiment_engine",
+      "--cov=nlp.aspects",
+      "--cov=evaluation",
       "--cov=scrapers",
       "--cov=reports.report_generator",
       "--cov=reports.render_template",
@@ -77,7 +79,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 4.834385583002586,
+    "seconds": 6.216372666996904,
     "log": "docs/evidence/tests.txt"
   },
   {
@@ -90,7 +92,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.13259545899927616,
+    "seconds": 0.2235107500164304,
     "log": "docs/evidence/demo.txt"
   },
   {
@@ -103,7 +105,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 0.12351937498897314,
+    "seconds": 0.1695872080163099,
     "log": "docs/evidence/demo-repeat.txt"
   },
   {
@@ -118,7 +120,7 @@
     ],
     "cwd": "/Users/mihirpandya/Documents/ChatGPT/Projects/brand-reputation-pipeline",
     "exit_code": 0,
-    "seconds": 1.1637162920087576,
+    "seconds": 2.1886084580037277,
     "log": "docs/evidence/fixture-evaluation.txt"
   }
 ]

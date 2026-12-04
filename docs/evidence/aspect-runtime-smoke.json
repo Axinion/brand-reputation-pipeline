@@ -1,0 +1,252 @@
+{
+  "status": "passed",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.11.11",
+  "torch": "2.15.0",
+  "device": "cpu",
+  "threads": 2,
+  "seconds": 8.94972695800243,
+  "weights_sha256": "8812932976c1a9f5668689b2675770aa63617a6370e12518b111825b84d0ffde",
+  "aspect_checkpoint": "yangheng/deberta-v3-base-end2end-absa@23e6d43431a5f96d8a7b7b9721d59bbda30cc63d:sha256=8812932976c1a9f5668689b2675770aa63617a6370e12518b111825b84d0ffde:tokens=256:bio=v1",
+  "data": "Original synthetic examples and authored fixture; no external source calls or human annotations",
+  "texts": [
+    "The price is high, but the picture quality is excellent. Customer support is slow.",
+    "The user interface is easy to navigate, but the subscription price is terrible.",
+    "Caf\u00e9 prices are high. The picture quality is good \ud83d\ude0a."
+  ],
+  "results": [
+    {
+      "format": "spans-v1",
+      "spans": [
+        {
+          "start": 4,
+          "end": 9,
+          "term": "price",
+          "label": "NEUTRAL",
+          "category": "price",
+          "confidence": 0.478168249130249,
+          "reason": null,
+          "token_probabilities": [
+            {
+              "B-ASP-Unknown": 2.4183094865293242e-05,
+              "B-ASP-Negative": 0.3433440327644348,
+              "B-ASP-Neutral": 0.478168249130249,
+              "B-ASP-Positive": 0.004016834311187267,
+              "I-ASP-Unknown": 1.3144773220119532e-05,
+              "I-ASP-Negative": 0.0005010048625990748,
+              "I-ASP-Neutral": 0.0003617316542658955,
+              "I-ASP-Positive": 6.458789721364155e-05,
+              "O": 0.1735062301158905
+            }
+          ]
+        },
+        {
+          "start": 27,
+          "end": 42,
+          "term": "picture quality",
+          "label": "NEUTRAL",
+          "category": "quality",
+          "confidence": 0.6913468241691589,
+          "reason": null,
+          "token_probabilities": [
+            {
+              "B-ASP-Unknown": 7.2850871219998226e-06,
+              "B-ASP-Negative": 0.005060176830738783,
+              "B-ASP-Neutral": 0.7073110938072205,
+              "B-ASP-Positive": 0.24670100212097168,
+              "I-ASP-Unknown": 8.129643902066164e-06,
+              "I-ASP-Negative": 6.727148138452321e-05,
+              "I-ASP-Neutral": 0.0005984479794278741,
+              "I-ASP-Positive": 0.00044850329868495464,
+              "O": 0.039798006415367126
+            },
+            {
+              "B-ASP-Unknown": 7.3189085014746524e-06,
+              "B-ASP-Negative": 5.7850120356306434e-05,
+              "B-ASP-Neutral": 0.0009225469548255205,
+              "B-ASP-Positive": 0.0003867102786898613,
+              "I-ASP-Unknown": 2.0514293282758445e-05,
+              "I-ASP-Negative": 0.002463988959789276,
+              "I-ASP-Neutral": 0.6753825545310974,
+              "I-ASP-Positive": 0.2832928001880646,
+              "O": 0.037465643137693405
+            }
+          ]
+        },
+        {
+          "start": 57,
+          "end": 73,
+          "term": "Customer support",
+          "label": "NEUTRAL",
+          "category": "support",
+          "confidence": 0.6491011083126068,
+          "reason": null,
+          "token_probabilities": [
+            {
+              "B-ASP-Unknown": 7.836704753572121e-06,
+              "B-ASP-Negative": 0.19053827226161957,
+              "B-ASP-Neutral": 0.7071368098258972,
+              "B-ASP-Positive": 0.008245534263551235,
+              "I-ASP-Unknown": 5.785790563095361e-06,
+              "I-ASP-Negative": 0.0003770570328924805,
+              "I-ASP-Neutral": 0.0004591158649418503,
+              "I-ASP-Positive": 0.00011032060137949884,
+              "O": 0.09311924874782562
+            },
+            {
+              "B-ASP-Unknown": 1.6358972061425447e-05,
+              "B-ASP-Negative": 0.0018965008202940226,
+              "B-ASP-Neutral": 0.0039908080361783504,
+              "B-ASP-Positive": 0.00014254589041229337,
+              "I-ASP-Unknown": 2.2313646695693024e-05,
+              "I-ASP-Negative": 0.32131361961364746,
+              "I-ASP-Neutral": 0.5910654067993164,
+              "I-ASP-Positive": 0.0073330095037817955,
+              "O": 0.07421950995922089
+            }
+          ]
+        }
+      ],
+      "truncated": false,
+      "model_checkpoint": "yangheng/deberta-v3-base-end2end-absa@23e6d43431a5f96d8a7b7b9721d59bbda30cc63d:sha256=8812932976c1a9f5668689b2675770aa63617a6370e12518b111825b84d0ffde:tokens=256:bio=v1",
+      "token_count": 19,
+      "output_id": "151bb8257f213f6ae8ee484850227bb63cf8cbf68af8227f1270a3581c76a98c"
+    },
+    {
+      "format": "spans-v1",
+      "spans": [
+        {
+          "start": 4,
+          "end": 18,
+          "term": "user interface",
+          "label": "POSITIVE",
+          "category": "ux",
+          "confidence": 0.50560063123703,
+          "reason": null,
+          "token_probabilities": [
+            {
+              "B-ASP-Unknown": 1.5088094187376555e-05,
+              "B-ASP-Negative": 0.0039153555408120155,
+              "B-ASP-Neutral": 0.30895447731018066,
+              "B-ASP-Positive": 0.5536561608314514,
+              "I-ASP-Unknown": 7.736553925496992e-06,
+              "I-ASP-Negative": 4.683678344008513e-05,
+              "I-ASP-Neutral": 0.0003446577466093004,
+              "I-ASP-Positive": 0.0007262051803991199,
+              "O": 0.13233350217342377
+            },
+            {
+              "B-ASP-Unknown": 1.7011869203997776e-05,
+              "B-ASP-Negative": 0.00020442561071831733,
+              "B-ASP-Neutral": 0.002549585420638323,
+              "B-ASP-Positive": 0.001738165388815105,
+              "I-ASP-Unknown": 4.750778680318035e-05,
+              "I-ASP-Negative": 0.0041831559501588345,
+              "I-ASP-Neutral": 0.4163798987865448,
+              "I-ASP-Positive": 0.45754510164260864,
+              "O": 0.11733519285917282
+            }
+          ]
+        },
+        {
+          "start": 48,
+          "end": 66,
+          "term": "subscription price",
+          "label": "NEGATIVE",
+          "category": "price",
+          "confidence": 0.44141194224357605,
+          "reason": null,
+          "token_probabilities": [
+            {
+              "B-ASP-Unknown": 2.475888868502807e-05,
+              "B-ASP-Negative": 0.504509449005127,
+              "B-ASP-Neutral": 0.26735636591911316,
+              "B-ASP-Positive": 0.007293059956282377,
+              "I-ASP-Unknown": 2.7430118279880844e-05,
+              "I-ASP-Negative": 0.006033089943230152,
+              "I-ASP-Neutral": 0.0025854995474219322,
+              "I-ASP-Positive": 0.00024766966816969216,
+              "O": 0.2119225710630417
+            },
+            {
+              "B-ASP-Unknown": 0.00016230564506258816,
+              "B-ASP-Negative": 0.014436359517276287,
+              "B-ASP-Neutral": 0.008267653174698353,
+              "B-ASP-Positive": 0.0004294263490010053,
+              "I-ASP-Unknown": 0.00012536362919490784,
+              "I-ASP-Negative": 0.37831443548202515,
+              "I-ASP-Neutral": 0.24703125655651093,
+              "I-ASP-Positive": 0.005698208697140217,
+              "O": 0.34553492069244385
+            }
+          ]
+        }
+      ],
+      "truncated": false,
+      "model_checkpoint": "yangheng/deberta-v3-base-end2end-absa@23e6d43431a5f96d8a7b7b9721d59bbda30cc63d:sha256=8812932976c1a9f5668689b2675770aa63617a6370e12518b111825b84d0ffde:tokens=256:bio=v1",
+      "token_count": 17,
+      "output_id": "fe346247d83dfe77c1031680add4c12c71db6ae29a62ba2622902f017e7af591"
+    },
+    {
+      "format": "spans-v1",
+      "spans": [
+        {
+          "start": 26,
+          "end": 41,
+          "term": "picture quality",
+          "label": "POSITIVE",
+          "category": "quality",
+          "confidence": 0.624382734298706,
+          "reason": null,
+          "token_probabilities": [
+            {
+              "B-ASP-Unknown": 5.5219029491127e-06,
+              "B-ASP-Negative": 0.0010929688578471541,
+              "B-ASP-Neutral": 0.220868781208992,
+              "B-ASP-Positive": 0.5939896106719971,
+              "I-ASP-Unknown": 4.329679995862534e-06,
+              "I-ASP-Negative": 3.705256312969141e-05,
+              "I-ASP-Neutral": 0.000519462046213448,
+              "I-ASP-Positive": 0.0016134820180013776,
+              "O": 0.1818687468767166
+            },
+            {
+              "B-ASP-Unknown": 6.619089162995806e-06,
+              "B-ASP-Negative": 8.54172685649246e-05,
+              "B-ASP-Neutral": 0.003076008753851056,
+              "B-ASP-Positive": 0.002365590538829565,
+              "I-ASP-Unknown": 1.862865792645607e-05,
+              "I-ASP-Negative": 0.0009820475243031979,
+              "I-ASP-Neutral": 0.23677591979503632,
+              "I-ASP-Positive": 0.654775857925415,
+              "O": 0.10191385447978973
+            }
+          ]
+        }
+      ],
+      "truncated": false,
+      "model_checkpoint": "yangheng/deberta-v3-base-end2end-absa@23e6d43431a5f96d8a7b7b9721d59bbda30cc63d:sha256=8812932976c1a9f5668689b2675770aa63617a6370e12518b111825b84d0ffde:tokens=256:bio=v1",
+      "token_count": 14,
+      "output_id": "dbd53852e06a3dfbb5947a5cd01abe376827f03d75831453f8b33ab72ca1be9c"
+    }
+  ],
+  "idempotent_database_counts": {
+    "mentions": 12,
+    "aspect_inference": 12,
+    "aspect_spans": 12
+  },
+  "aspect_status": {
+    "enabled": true,
+    "extractor_version": "yangheng/deberta-v3-base-end2end-absa@23e6d43431a5f96d8a7b7b9721d59bbda30cc63d:sha256=8812932976c1a9f5668689b2675770aa63617a6370e12518b111825b84d0ffde:tokens=256:bio=v1",
+    "independent_quality": "unvalidated_without_human_gold",
+    "mentions_processed": 12,
+    "mentions_without_spans": 0,
+    "truncated_mentions": 0,
+    "span_counts": {
+      "NEGATIVE": 5,
+      "NEUTRAL": 3,
+      "POSITIVE": 4
+    }
+  },
+  "quality_status": "Domain precision/recall/F1 unvalidated; smoke checks runtime, spans, persistence and repeat behavior only"
+}

@@ -1,13 +1,22 @@
 name: Optional CPU model smoke
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/flagship-upgrade]
+    paths:
+      - 'nlp/**'
+      - 'pipeline/**'
+      - 'evaluation/**'
+      - 'scripts/model_smoke.py'
+      - 'requirements-worker-linux.lock'
+      - '.github/workflows/model-smoke.yml'
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 permissions:
   contents: read
 concurrency:
   group: cpu-model-smoke
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   real-models:
     runs-on: ubuntu-latest
@@ -26,11 +35,13 @@ jobs:
           cache-dependency-path: requirements-worker-linux.lock
       - run: pip install -r requirements-worker-linux.lock && pip install . -c requirements-worker-linux.lock && pip check
       - name: Synthetic-only real-model comparison (no human quality claim)
-        run: brand-pipeline evaluate --transformers --output runtime/smoke
+        run: python -m scripts.model_smoke --output runtime/smoke
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cpu-model-smoke
           path: |
-            runtime/smoke/metrics.json
-            runtime/smoke/summary.csv
+            runtime/smoke/synthetic-calibration.json
+            runtime/smoke/model-smoke.json
+            runtime/smoke/overall/metrics.json
+            runtime/smoke/overall/summary.csv
           retention-days: 14

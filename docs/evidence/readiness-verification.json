@@ -1,0 +1,93 @@
+{
+  "branch": "codex/flagship-upgrade",
+  "reviewed_source_commit": "f0bdabdf63166a4db43d5d3300a0144dbdba7fe5",
+  "local_verification": {
+    "tests": 58,
+    "covered_statements": 1712,
+    "total_statements": 2076,
+    "percent": 82.46628131021194,
+    "all_eight_verify_checks_exit": 0,
+    "evidence": "docs/evidence/verification-commands.json"
+  },
+  "checks": {
+    "diff_check": "passed",
+    "documentation_links": "passed",
+    "historical_protected_paths_diff": "empty",
+    "source_permissions_approved": 0,
+    "new_human_annotations": 0,
+    "code_license": "owner_deferred",
+    "public_deployed": false,
+    "scoped_secret_findings": 0
+  },
+  "hosted": [
+    {
+      "commit": "43265642666a67e482c14c40a5fd30bdaab23446",
+      "run": 47368002869,
+      "kind": "ci",
+      "conclusion": "success",
+      "jobs": [
+        145162964503,
+        145162965155
+      ]
+    },
+    {
+      "commit": "43265642666a67e482c14c40a5fd30bdaab23446",
+      "run": 47368002836,
+      "kind": "real_models",
+      "conclusion": "failure",
+      "reason": "CPU Torch index lookup failed; no models ran"
+    },
+    {
+      "commit": "d07ae9863693b9d30feb6e966c24af593926f915",
+      "run": 47368706433,
+      "kind": "real_models",
+      "conclusion": "success",
+      "job": 145165450288,
+      "artifact": 15859166721
+    },
+    {
+      "commit": "ec1c752587b2f65e73e90a7a34f2681d8f32c22b",
+      "run": 47368738326,
+      "kind": "ci",
+      "conclusion": "success",
+      "jobs": [
+        145165703030,
+        145165703576
+      ]
+    },
+    {
+      "commit": "f0bdabdf63166a4db43d5d3300a0144dbdba7fe5",
+      "run": 47369365445,
+      "kind": "ci",
+      "conclusion": "success",
+      "jobs": [
+        145167777904,
+        145167778430
+      ],
+      "tests": 58,
+      "covered_statements": 1713,
+      "total_statements": 2076
+    },
+    {
+      "commit": "f0bdabdf63166a4db43d5d3300a0144dbdba7fe5",
+      "run": 47369365507,
+      "kind": "real_models",
+      "conclusion": "success",
+      "job": 145167778689,
+      "artifact": 15859152677,
+      "artifact_zip_sha256": "3b356f0d03841710e33c4eb1610d4fadb368fe19e24d6ea25abaed5fddba6672"
+    }
+  ],
+  "notes": [
+    "Model smoke inputs are authored synthetic examples, not independent human gold.",
+    "Source permission manifests record owner evidence; no rights approval was granted.",
+    "Worker Linux lock correction uses an official direct CPU wheel URL and published hash."
+  ],
+  "artifact_sha256": {
+    "linux-model-runtime-smoke.json": "357f504e1142b9034fc90802b6a9e1e35a6a7ccabd870598d509de822e9aadaa",
+    "linux-synthetic-calibration.json": "cce57d8043d0ba0064314e240d11fc4deaacbc020f1a2f738353923088432392",
+    "linux-synthetic-model-evaluation.json": "24732bc2eb2dea84e4ae7b3eb1a91a1848cac480714fb1352bdc3c1aa9b3fa90",
+    "release-bundle-manifest.json": "7fe2e166b68661d988b000a9faf2bf40c223be84c3480f1f6a87f0cc07293262",
+    "release-bundle-verification.json": "a982ba820cd04c3c7089b939ae014e29e06e76cd976c3ae4bb486f2c3bf578e1"
+  }
+}

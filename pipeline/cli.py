@@ -41,6 +41,12 @@ def main(argv=None):
     p.add_argument("--summary", type=Path, required=True)
     p.add_argument("--destination", type=Path, required=True)
     p.add_argument("--approved-live", action="store_true")
+    p = sub.add_parser("prepare-release")
+    p.add_argument("--summary", type=Path, required=True)
+    p.add_argument("--destination", type=Path, required=True)
+    p.add_argument("--source-root", type=Path)
+    p = sub.add_parser("verify-release")
+    p.add_argument("--directory", type=Path, required=True)
     p = sub.add_parser("serve")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--host", default="127.0.0.1")
@@ -74,6 +80,14 @@ def main(argv=None):
         from pipeline.publication import snapshot
 
         print(json.dumps(snapshot(args.summary, args.destination, args.approved_live), indent=2))
+    elif args.command == "prepare-release":
+        from pipeline.release import prepare
+
+        print(json.dumps(prepare(args.summary, args.destination, args.source_root), indent=2))
+    elif args.command == "verify-release":
+        from pipeline.release import verify
+
+        print(json.dumps(verify(args.directory), indent=2))
     elif args.command == "serve":
         import uvicorn
 

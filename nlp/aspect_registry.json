@@ -1,0 +1,94 @@
+{
+  "model_id": "yangheng/deberta-v3-base-end2end-absa",
+  "revision": "23e6d43431a5f96d8a7b7b9721d59bbda30cc63d",
+  "license": "mit",
+  "task": "token-classification",
+  "files": {
+    "README.md": {
+      "size": 3778,
+      "blobId": "42d8f9bab8f4017a6c7280aada28b8822991ba3a"
+    },
+    "config.json": {
+      "size": 1399,
+      "blobId": "e76fb768cbb23fe3ba5be9eaee08fd5539f98a3a"
+    },
+    "model.safetensors": {
+      "size": 735378268,
+      "blobId": "653ada92b679ffac2405944d8421eaa7655331cf",
+      "lfs": {
+        "sha256": "8812932976c1a9f5668689b2675770aa63617a6370e12518b111825b84d0ffde",
+        "size": 735378268,
+        "pointerSize": 134
+      }
+    },
+    "tokenizer.json": {
+      "size": 8656722,
+      "blobId": "c108d5770d0608c1a196f739715bfd5932651af0"
+    },
+    "tokenizer_config.json": {
+      "size": 1374,
+      "blobId": "5812b5982eb4581efd360e7f5975d21c1d4c043a"
+    }
+  },
+  "config": {
+    "_num_labels": 3,
+    "architectures": [
+      "DebertaV2ForTokenClassification"
+    ],
+    "attention_probs_dropout_prob": 0.1,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.1,
+    "hidden_size": 768,
+    "id2label": {
+      "0": "B-ASP-Unknown",
+      "1": "B-ASP-Negative",
+      "2": "B-ASP-Neutral",
+      "3": "B-ASP-Positive",
+      "4": "I-ASP-Unknown",
+      "5": "I-ASP-Negative",
+      "6": "I-ASP-Neutral",
+      "7": "I-ASP-Positive",
+      "8": "O"
+    },
+    "initializer_range": 0.02,
+    "intermediate_size": 3072,
+    "label2id": {
+      "B-ASP-Unknown": 0,
+      "B-ASP-Negative": 1,
+      "B-ASP-Neutral": 2,
+      "B-ASP-Positive": 3,
+      "I-ASP-Unknown": 4,
+      "I-ASP-Negative": 5,
+      "I-ASP-Neutral": 6,
+      "I-ASP-Positive": 7,
+      "O": 8
+    },
+    "layer_norm_eps": 1e-07,
+    "legacy": true,
+    "max_position_embeddings": 512,
+    "max_relative_positions": -1,
+    "model_type": "deberta-v2",
+    "norm_rel_ebd": "layer_norm",
+    "num_attention_heads": 12,
+    "num_hidden_layers": 12,
+    "pad_token_id": 0,
+    "pooler_dropout": 0,
+    "pooler_hidden_act": "gelu",
+    "pooler_hidden_size": 768,
+    "pos_att_type": [
+      "p2c",
+      "c2p"
+    ],
+    "position_biased_input": false,
+    "position_buckets": 256,
+    "relative_attention": true,
+    "share_att_key": true,
+    "torch_dtype": "float32",
+    "transformers_version": "4.55.0",
+    "type_vocab_size": 0,
+    "vocab_size": 128100
+  },
+  "model_card_sha256": "d3d3399c4a69f49824b5a468563e743f98bd2e582e3379e1a1ba50d277064e59",
+  "model_card_url": "https://huggingface.co/yangheng/deberta-v3-base-end2end-absa/blob/23e6d43431a5f96d8a7b7b9721d59bbda30cc63d/README.md",
+  "selection": "Joint token classification with character spans and polarity; no pickle or remote model code required; domain quality unvalidated"
+}

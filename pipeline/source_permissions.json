@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {"source":"news","status":"pending","access_method":"Official NewsAPI endpoint; account and intended use need review","terms_url":"https://newsapi.org/terms","allowed_uses":[],"notes":"No approved access supplied by owner as of December 4, 2026. Developer plan is not assumed suitable for production."},
+    {"source":"reddit","status":"pending","access_method":"Approved Reddit API access only; no unauthenticated JSON workaround","terms_url":"https://redditinc.com/policies/data-api-terms","allowed_uses":[],"notes":"No approved access supplied. Legacy adapter remains disabled."},
+    {"source":"google_play","status":"pending","access_method":"Owner-approved data export or provider-authorized collection","terms_url":"https://play.google.com/about/play-terms/","allowed_uses":[],"notes":"Third-party scraper availability does not establish rights; legacy adapter remains disabled."},
+    {"source":"app_store","status":"pending","access_method":"Owner-approved data export or provider-authorized collection","terms_url":"https://www.apple.com/legal/internet-services/itunes/","allowed_uses":[],"notes":"Legacy adapter remains disabled pending access and use review."},
+    {"source":"approved_export","status":"pending","access_method":"Exact owner-reviewed dataset bound to SHA-256","terms_url":"https://example.com/replace-with-dataset-permission-reference","allowed_uses":[],"notes":"Replace placeholder reference and supply dataset SHA-256 plus owner evidence before approval. No approved dataset exists yet."}
+  ]
+}
