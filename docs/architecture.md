@@ -39,4 +39,4 @@ flowchart TB
   S --> Q[Readiness: schema + snapshot + freshness]
 ```
 
-Serving installs no ML stack, opens DB read-only, and runs sync database endpoints in FastAPI's threadpool. No subprocess/admin trigger is exposed. Configuration-only Render and Docker examples build a synthetic snapshot; ephemeral serving storage is never assumed to receive future workflow files. Live refresh and rollback remain explicit owner-controlled releases.
+Serving installs no ML stack, opens DB read-only, and runs sync database endpoints in FastAPI's threadpool. No subprocess/admin trigger is exposed. Configuration-only Render and Docker examples build a synthetic snapshot; ephemeral serving storage is never assumed to receive future workflow files. Live refresh and rollback remain explicit owner-controlled releases. `snapshot` creates an aggregate-only SQLite serving artifact from validated canonical JSON, re-renders HTML safely, and requires explicit rights approval for live-mode input; no raw mention/prediction rows are copied.

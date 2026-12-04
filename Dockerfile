@@ -7,7 +7,7 @@ COPY pyproject.toml config.py database.py ./
 COPY analytics ./analytics
 COPY api ./api
 COPY evaluation ./evaluation
-COPY nlp/__init__.py nlp/sentiment_engine.py nlp/taxonomy.py ./nlp/
+COPY nlp ./nlp
 COPY pipeline ./pipeline
 COPY reports ./reports
 COPY scrapers ./scrapers

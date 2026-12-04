@@ -82,3 +82,13 @@ Structured stage/run logs contain IDs, counts, duration and error category; they
 Connected GitHub job logs for November 1 and 15, 2026 show repeated Reddit HTTP 403 blocks, a one-hour NLP task timeout, one retry after 60 seconds, and cancellation roughly 90 minutes after job start. The raw-data commit step was skipped. Timing is consistent with the configured 90-minute workflow limit; the log does not independently identify the cancellation actor, OOM, or a manual action. Evidence: `docs/evidence/historical-workflow-investigation.json`. Source authorization, incremental inference and bounded retry design address observed problems; no claim is made that an unpushed replacement workflow has passed hosted execution.
 
 Locks can also be regenerated together with `python -m scripts.lock_dependencies` (requires `uv` and package-network access). The script records the official PyTorch CPU index for pip because the resolver's Torch-backend selection alone does not emit that source. Linux resolution was executed, but Linux wheel installation/runtime is explicitly unverified on this macOS host. The optional manually dispatched model-smoke workflow uses this CPU lock and synthetic inputs only.
+
+To prepare the actual sanitized serving artifact from a validated approved summary (no deployment):
+
+```bash
+brand-pipeline snapshot --summary runtime/demo/reports/RUN_ID/summary.json --destination runtime/public/snapshot.db
+# For real data ONLY after owner rights approval, explicitly add --approved-live.
+DB_PATH=runtime/public/snapshot.db brand-pipeline serve
+```
+
+This creates a new database containing run metadata and canonical aggregate JSON plus re-rendered HTML; raw mention/prediction tables are empty. It refuses overwrites, incomplete/corrupt denominators and unapproved live publication. The concrete refresh path is approved summary → aggregate-only snapshot → owner-approved image/build → manual deployment → liveness/readiness/data smoke → retain previous image/snapshot for rollback. No automatic source-data handoff, deployment or rights approval is implied.

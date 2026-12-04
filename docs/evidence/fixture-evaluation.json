@@ -2,11 +2,13 @@
   "manifest": {
     "dataset_sha256": "a55b33d2252494e84a75b3be64bd5a3edcc2a3094b961084136ca6eb496cc81c",
     "seed": 42,
-    "execution_date": "2026-12-04T06:03:34.982867+00:00",
+    "execution_date": "2026-12-04T06:30:51.276401+00:00",
     "platform": "macOS-27.0.1-arm64-arm-64bit",
     "python": "3.11.11",
     "synthetic": true,
     "provenance": "Authored synthetic software fixture; no human annotation or generalization claim",
+    "label_source": "synthetic authorship",
+    "population": null,
     "split_ids": {
       "train": [
         "train-0",
@@ -43,15 +45,15 @@
     "selected_weight": "None",
     "timing": {
       "train_majority": {
-        "seconds_including_load": 4.083005478605628e-06,
+        "seconds_including_load": 4.1669991333037615e-06,
         "version": "train-majority-v1"
       },
       "tfidf_logistic": {
-        "seconds_including_load": 0.0003439169959165156,
+        "seconds_including_load": 0.0003505839849822223,
         "version": "tfidf-logistic-seed42-weight=None"
       },
       "synthetic_stub": {
-        "seconds_including_load": 0.00016341701848432422,
+        "seconds_including_load": 0.00016125000547617674,
         "version": "synthetic-lexicon-v1"
       }
     },

@@ -37,6 +37,10 @@ def main(argv=None):
     p = sub.add_parser("backup")
     p.add_argument("--db", type=Path, required=True)
     p.add_argument("--destination", type=Path, required=True)
+    p = sub.add_parser("snapshot")
+    p.add_argument("--summary", type=Path, required=True)
+    p.add_argument("--destination", type=Path, required=True)
+    p.add_argument("--approved-live", action="store_true")
     p = sub.add_parser("serve")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--host", default="127.0.0.1")
@@ -66,6 +70,10 @@ def main(argv=None):
         import database
 
         database.backup(args.db, args.destination)
+    elif args.command == "snapshot":
+        from pipeline.publication import snapshot
+
+        print(json.dumps(snapshot(args.summary, args.destination, args.approved_live), indent=2))
     elif args.command == "serve":
         import uvicorn
 

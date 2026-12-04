@@ -1,14 +1,15 @@
 {
   "schema_version": 2,
   "brand": "Netflix",
-  "run_id": "279c0695-a198-406c-bb42-3e3000106a72",
+  "run_id": "a0cff8a9-3f44-4f82-a10a-8bdecd6afd41",
   "status": "complete",
   "mode": "demo",
   "as_of": "2026-12-03T00:00:00+00:00",
-  "generated_at": "2026-12-04T06:28:41.316373+00:00",
+  "generated_at": "2026-12-04T06:38:02.007543+00:00",
   "period_start": "2026-11-26T00:00:00+00:00",
   "previous_start": "2026-11-19T00:00:00+00:00",
-  "model_version": "5b70379e1c67e7ca8fd8f54b1be237bbc879ae79f734faeadb654eb9379dc7b9",
+  "model_version": "e0b9225bc52c1d995ec487375f63d7b6685bfe8678ab82a8b0a70fd194caaa67",
+  "model_checkpoint": "synthetic-lexicon-v1",
   "current": {
     "eligible": 12,
     "predicted": 12,
@@ -107,4 +108,4 @@
     "No external alerts or LLM narrative were sent."
   ]
 }
-{"run_id": "279c0695-a198-406c-bb42-3e3000106a72", "stage": "complete", "status": "complete", "counts": {"ingested": 12, "duplicate": 12, "inference_eligible": 0, "inference_failed": 0, "inference_abstained": 0}, "duration_seconds": 0.020606417005183175}
+{"run_id": "a0cff8a9-3f44-4f82-a10a-8bdecd6afd41", "stage": "complete", "status": "complete", "counts": {"ingested": 12, "duplicate": 12, "inference_eligible": 0, "inference_failed": 0, "inference_abstained": 0}, "duration_seconds": 0.02328458399279043}

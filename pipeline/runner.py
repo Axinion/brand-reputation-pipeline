@@ -38,16 +38,34 @@ def atomic_write(path, content):
 
 
 def code_version():
+    import hashlib
+
+    root = Path(__file__).resolve().parents[1]
+    digest = hashlib.sha256()
+    for path in sorted(
+        p
+        for name in (
+            "config.py",
+            "database.py",
+            "pipeline",
+            "nlp",
+            "analytics",
+            "scrapers",
+            "api",
+            "reports",
+        )
+        for p in ([root / name] if (root / name).is_file() else (root / name).rglob("*"))
+        if p.is_file() and p.suffix in {".py", ".html", ".json"} and p.name not in {"metrics.json"}
+    ):
+        digest.update(str(path.relative_to(root)).encode())
+        digest.update(path.read_bytes())
     try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"],
-            cwd=Path(__file__).resolve().parents[1],
-            stderr=subprocess.DEVNULL,
-            text=True,
-            timeout=5,
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, stderr=subprocess.DEVNULL, text=True, timeout=5
         ).strip()
     except (OSError, subprocess.SubprocessError):
-        return "unknown"
+        commit = "unknown"
+    return commit + ":source-sha256=" + digest.hexdigest()
 
 
 def run(
@@ -232,6 +250,7 @@ def run(
                 raise RuntimeError("model_stage_failed")
             stage_start = time.perf_counter()
             summary = build_summary(db, settings, run_id, version, as_of, source_status)
+            summary.model_checkpoint = backend.version
             if not summary.current.eligible:
                 raise RuntimeError("no_eligible_current_data")
             if fail_stage == "report":
@@ -262,8 +281,20 @@ def run(
                 "model_checkpoint": backend.version,
                 "db_bytes": settings.db_path.stat().st_size,
                 "alerts": {"status": "skipped"},
+                "artifacts": {
+                    "summary_json": str(settings.output_dir / run_id / "summary.json"),
+                    "html": str(settings.output_dir / run_id / "report.html"),
+                    "authority": "sqlite:snapshots",
+                },
                 "snapshot_run_id": run_id if publish else previous_summary.run_id,
                 "published": publish,
+                "inference_by_source": [
+                    dict(row)
+                    for row in db.execute(
+                        "SELECT m.source,COUNT(*) eligible,SUM(p.label IN ('POSITIVE','NEGATIVE','NEUTRAL')) scored,SUM(p.label='ABSTAIN') abstained,SUM(p.label='ERROR') failed,SUM(p.mention_id IS NULL) missing FROM mentions_v2 m LEFT JOIN predictions_v2 p ON p.mention_id=m.id AND p.model_version=? AND p.input_fingerprint=m.fingerprint WHERE m.brand=? AND m.timestamp<? AND m.synthetic=? GROUP BY m.source",
+                        (version, settings.brand.casefold(), as_of, int(settings.mode == "demo")),
+                    )
+                ],
                 "by_source": [
                     dict(row)
                     for row in db.execute(

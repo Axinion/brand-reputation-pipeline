@@ -1,14 +1,15 @@
 {
   "schema_version": 2,
   "brand": "Netflix",
-  "run_id": "58b27f80-ad1a-41a4-ae9e-b4a04cc48c62",
+  "run_id": "2eddd66c-750b-4474-ae70-65132fa6cc3c",
   "status": "complete",
   "mode": "demo",
   "as_of": "2026-12-03T00:00:00+00:00",
-  "generated_at": "2026-12-04T06:12:25.294024+00:00",
+  "generated_at": "2026-12-04T06:30:50.106892+00:00",
   "period_start": "2026-11-26T00:00:00+00:00",
   "previous_start": "2026-11-19T00:00:00+00:00",
-  "model_version": "4f961541a706534015529328e4ebd8abd1ff6246f403acabe20db6fa0deb082c",
+  "model_version": "5b70379e1c67e7ca8fd8f54b1be237bbc879ae79f734faeadb654eb9379dc7b9",
+  "model_checkpoint": "synthetic-lexicon-v1",
   "current": {
     "eligible": 12,
     "predicted": 12,
@@ -74,6 +75,24 @@
     "f084823c54551212976e70b2924bf92a4fbff7901b7b221b8e072ca2049dab9c",
     "5a36c4541fb16c84c3bffc1812538dc59255411e0063ccee93dec69822a5b829"
   ],
+  "daily": [
+    {
+      "date": "2026-12-01",
+      "aspect": "overall",
+      "count": 6,
+      "score": 0.0,
+      "health_index": 50.0
+    },
+    {
+      "date": "2026-12-02",
+      "aspect": "overall",
+      "count": 6,
+      "score": 0.0,
+      "health_index": 50.0
+    }
+  ],
+  "aspects": {},
+  "alerts": [],
   "monitoring": {
     "label_distribution_total_variation": 0.0,
     "source_distribution_total_variation": 0.0,

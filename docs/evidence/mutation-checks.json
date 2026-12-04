@@ -1,0 +1,33 @@
+{
+  "scope": "Four explicit critical safeguard regressions, one at a time, exact byte restoration; subprocess outputs not published",
+  "results": [
+    {
+      "safeguard": "unicode_preservation",
+      "target": "scrapers/normalizer.py",
+      "test": "tests/unit/test_contracts.py::test_unicode",
+      "pytest_exit_code": 1,
+      "expected_failure_observed": true
+    },
+    {
+      "safeguard": "brand_isolation",
+      "target": "pipeline/contracts.py",
+      "test": "tests/unit/test_contracts.py::test_storage",
+      "pytest_exit_code": 1,
+      "expected_failure_observed": true
+    },
+    {
+      "safeguard": "html_autoescape",
+      "target": "reports/render_template.py",
+      "test": "tests/unit/test_analytics_reports.py::test_safe_report",
+      "pytest_exit_code": 1,
+      "expected_failure_observed": true
+    },
+    {
+      "safeguard": "public_mutation_disabled",
+      "target": "api/main.py",
+      "test": "tests/integration/test_pipeline_api.py::test_end_to_end_repeat_and_api",
+      "pytest_exit_code": 1,
+      "expected_failure_observed": true
+    }
+  ]
+}

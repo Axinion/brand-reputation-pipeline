@@ -41,3 +41,21 @@ jobs:
             runtime/evaluation/metrics.json
             runtime/evaluation/summary.csv
           retention-days: 14
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: docker build -t brand-reputation:test .
+      - name: Check non-root runtime and loopback serving
+        run: |
+          docker run -d --name reputation -p 127.0.0.1:8000:8000 brand-reputation:test
+          test "$(docker exec reputation id -u)" = "10001"
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health/live; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/v1/summary
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/run)" = "404"
+      - if: always()
+        run: docker logs reputation; docker rm -f reputation

@@ -3,7 +3,7 @@
 import math
 from functools import lru_cache
 
-from nlp.taxonomy import TAXONOMY, map_to_taxonomy
+from nlp.taxonomy import IGNORE_TERMS, TAXONOMY, map_to_taxonomy
 from pipeline.contracts import LABELS, Prediction, stable_id
 from scrapers.normalizer import NORMALIZATION_VERSION
 
@@ -15,6 +15,7 @@ def inference_version(classifier, threshold, extractor=None):
         classifier.version,
         threshold,
         TAXONOMY,
+        sorted(IGNORE_TERMS),
         NORMALIZATION_VERSION,
         getattr(extractor, "version", "injected-extractor" if extractor else "aspects-disabled"),
     )

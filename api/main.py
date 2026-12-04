@@ -117,6 +117,8 @@ def create_app(settings=None):
         ),
     ):
         s, _ = snapshot(brand)
+        if state(s) != "complete":
+            raise HTTPException(503, "Snapshot stale or degraded; dated report remains available")
         return s
 
     @app.get("/status", response_model=Status)

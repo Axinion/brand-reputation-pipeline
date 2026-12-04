@@ -93,6 +93,7 @@ class Prediction(BaseModel):
     model_version: str
     label: Literal["NEGATIVE", "NEUTRAL", "POSITIVE", "ABSTAIN", "ERROR"]
     probabilities: dict[str, float] = Field(default_factory=dict)
+    confidence: float | None = None
     reason: str | None = None
     truncated: bool = False
     inferred_at: str = Field(default_factory=now_utc)
@@ -116,6 +117,7 @@ class Prediction(BaseModel):
             raise ValueError("probabilities_required")
         if self.label in {"ABSTAIN", "ERROR"} and not self.reason:
             raise ValueError("reason_required")
+        self.confidence = max(self.probabilities.values()) if self.probabilities else None
         return self
 
 
@@ -134,6 +136,62 @@ class PeriodMetrics(BaseModel):
     health_index: float | None = None
     by_source: dict[str, int] = Field(default_factory=dict)
 
+    @model_validator(mode="after")
+    def consistent_counts(self):
+        import math
+
+        if any(
+            value is not None and not math.isfinite(value)
+            for value in (
+                self.coverage,
+                self.positive_rate,
+                self.negative_rate,
+                self.sentiment,
+                self.health_index,
+            )
+        ):
+            raise ValueError("nonfinite period metric")
+        values = [
+            self.eligible,
+            self.predicted,
+            self.scored,
+            self.abstained,
+            self.failed,
+            self.missing,
+            *self.counts.values(),
+            *self.by_source.values(),
+        ]
+        if set(self.counts) != set(LABELS) or any(v < 0 for v in values):
+            raise ValueError("invalid period counts")
+        if (
+            sum(self.counts.values()) != self.scored
+            or self.predicted != self.scored + self.abstained + self.failed
+            or self.eligible != self.predicted + self.missing
+            or sum(self.by_source.values()) != self.eligible
+        ):
+            raise ValueError("inconsistent period denominators")
+        expected = {
+            "coverage": self.scored / self.eligible if self.eligible else None,
+            "positive_rate": self.counts["POSITIVE"] / self.scored if self.scored else None,
+            "negative_rate": self.counts["NEGATIVE"] / self.scored if self.scored else None,
+            "sentiment": (self.counts["POSITIVE"] - self.counts["NEGATIVE"]) / self.scored
+            if self.scored
+            else None,
+        }
+        for name, value in expected.items():
+            actual = getattr(self, name)
+            if (
+                (actual is None) != (value is None)
+                or actual is not None
+                and abs(actual - value) > 1e-8
+            ):
+                raise ValueError("inconsistent period rates")
+        if self.health_index is not None and (
+            self.sentiment is None or abs(self.health_index - 50 * (1 + self.sentiment)) > 1e-8
+        ):
+            raise ValueError("inconsistent heuristic index")
+        return self
+
 
 class ReportSummary(BaseModel):
     schema_version: int = 2
@@ -146,6 +204,7 @@ class ReportSummary(BaseModel):
     period_start: str
     previous_start: str
     model_version: str
+    model_checkpoint: str | None = None
     current: PeriodMetrics
     previous: PeriodMetrics
     health_change: float | None = None

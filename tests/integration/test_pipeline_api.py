@@ -118,6 +118,13 @@ def test_migration_disposable(tmp_path):
         and result["orphaned_legacy_predictions"] == 1
     )
     assert Path(str(disposable) + ".pre-v2.bak").exists()
+    restored = tmp_path / "restored.db"
+    database.backup(Path(str(disposable) + ".pre-v2.bak"), restored)
+    with database.connect(restored, readonly=True) as original:
+        assert original.execute("select count(*) from raw_mentions").fetchone()[0] == 3
+    with pytest.raises(FileExistsError):
+        database.backup(disposable, restored)
+
     with database.connect(disposable, readonly=True) as db:
         assert db.execute("pragma integrity_check").fetchone()[0] == "ok"
         assert db.execute("pragma foreign_key_check").fetchall() == []
@@ -265,3 +272,27 @@ def test_model_initialization_failure_is_durable(tmp_path, monkeypatch):
     with database.connect(cfg.db_path, readonly=True) as db:
         assert db.execute("select status from runs").fetchone()[0] == "failed"
         assert db.execute("select count(*) from snapshots").fetchone()[0] == 0
+
+
+def test_aggregate_only_publication(tmp_path):
+    from pipeline.publication import snapshot
+
+    cfg = settings(tmp_path)
+    summary = run(cfg)
+    src = tmp_path / "summary.json"
+    src.write_text(summary.model_dump_json())
+    dest = tmp_path / "public.db"
+    snapshot(src, dest)
+    with database.connect(dest, readonly=True) as db:
+        assert db.execute("select count(*) from mentions_v2").fetchone()[0] == 0
+        assert db.execute("select count(*) from predictions_v2").fetchone()[0] == 0
+    with TestClient(create_app(cfg.model_copy(update={"db_path": dest}))) as client:
+        assert client.get("/v1/summary").json()["current"]["eligible"] == 12
+    with pytest.raises(FileExistsError):
+        snapshot(src, dest)
+    bad = summary.model_dump()
+    bad["current"]["scored"] = 99
+    src.write_text(json.dumps(bad))
+    with pytest.raises(ValueError):
+        snapshot(src, tmp_path / "invalid.db")
+    assert not (tmp_path / "invalid.db").exists()
