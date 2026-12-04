@@ -31,6 +31,8 @@ def verify():
                 "--cov=api",
                 "--cov=nlp.evaluator",
                 "--cov=nlp.sentiment_engine",
+                "--cov=nlp.aspects",
+                "--cov=evaluation",
                 "--cov=scrapers",
                 "--cov=reports.report_generator",
                 "--cov=reports.render_template",
